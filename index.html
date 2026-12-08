@@ -166,6 +166,9 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:nth-child(1){font-size:17px}.stack td:nth-child(2){text-align:right;color:var(--mute);white-space:nowrap}.stack td:nth-child(n+3){grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px}.stack td:nth-child(n+3)::before{content:attr(data-l)}}
  .hero .ctas .btn{white-space:nowrap}
 @media(max-width:420px){.hero .ctas .btn{font-size:15px;padding:0 8px}}
+.map{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:21/8;background:var(--card)}
+.map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.2) contrast(1.05)}
+.mapfb{position:absolute;inset:0;display:grid;place-items:center;color:var(--or2);font-weight:800;text-decoration:none}
 /* mobile app-like views */
 .tiles,.mbar,.back,.mline{display:none}
 @media(max-width:700px){
@@ -174,7 +177,7 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  @keyframes vin{from{opacity:0;transform:translateX(18px)}}
  body.m .links{display:none}
  body.m .nav{flex-wrap:nowrap}
- body.m .hero .lead,body.m .hero .ctas,body.m .hero .facts,body.m .doors,body.m #swD+.dots,body.m .poster .b,body.m .tag{display:none}
+ body.m .hero .kick,body.m .hero .lead,body.m .hero .ctas,body.m .hero .facts,body.m .doors,body.m #swD+.dots,body.m .poster .b,body.m .tag{display:none}
  body.m .hero{padding-bottom:28px!important}
  body.m .hero h1{font-size:44px}
  body.m .mline{display:block;color:#dcddd5;font-size:16px;margin:10px 0 0}
@@ -195,6 +198,13 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  body.m .back{display:flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0 10px;color:var(--or2);font-weight:800;text-decoration:none;font-size:16px}
  body.m .band{padding-top:22px}
  body.m .wa{display:none}
+ body.m.home #contatti{display:block;padding-top:8px;background:var(--bg);border:0}
+ body.m.home #contatti .back{display:none}
+ body.m .map{aspect-ratio:4/3}
+ body.m .contact{gap:10px;margin-top:16px}
+ body.m .contact .card{padding:16px 18px}
+ body.m .contact .card h3{font-size:19px;margin-bottom:4px}
+ body.m .contact .note{margin-top:6px}
  body.m .mbar{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b0c0af2;backdrop-filter:blur(10px);border-top:1px solid var(--line)}
  .mbar .btn{min-height:50px;padding:0 10px}
  .mbar .wa2{background:#25d366;color:#062b14}
@@ -331,7 +341,6 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
    <a class="tile" href="#tornei" style="background-image:url(img/zdcup.webp);background-position:center 30%"><b>Tornei</b><small>ZD Cup · 20 dicembre</small></a>
    <a class="tile" href="#feste" style="background-image:url(img/inauguration.webp)"><b>Feste</b><small>Compleanni al campo</small></a>
    <a class="tile" href="#struttura" style="background-image:url(img/clubhouse_night.webp)"><b>La struttura</b><small>Campi, spogliatoi, bar</small></a>
-   <a class="tile" href="#contatti" style="background-image:url(img/team_kids.webp);grid-column:1/-1;min-height:90px;background-position:center 35%"><b>Contatti</b><small>Mappa e telefoni</small></a>
   </nav>
   <div class="doors" id="swD">
    <a class="door" href="#prenota"><b>Prenota un campo</b><span>Scegli giorno, ora e campo: ti confermiamo su WhatsApp.</span><em>Vedi gli orari →</em></a>
@@ -484,6 +493,7 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
    <div class="card rv" style="--i:2"><h3>Scuola calcio</h3><span class="big">377 394 6055</span><a href="https://wa.me/393773946055" rel="noopener">Scrivi su WhatsApp →</a><p class="note">Iscrizioni aperte</p></div>
    <div class="card rv" style="--i:3"><h3>Seguici</h3><p><a href="https://www.instagram.com/z9_academy_center_/" rel="noopener">Instagram Center</a><br><a href="https://www.instagram.com/z9_academy_/" rel="noopener">Instagram Academy</a><br><a href="https://www.facebook.com/Z9AcademyCenter/" rel="noopener">Facebook</a></p></div>
   </div>
+  <div class="map rv"><a class="mapfb" href="https://www.google.com/maps/search/?api=1&query=Z9+Academy+Center+Via+Lucera+Foggia" rel="noopener">Apri la mappa in Google Maps →</a><iframe title="Mappa Z9 Academy Center" src="https://www.google.com/maps?q=Z9+Academy+Center,+Via+Lucera,+Foggia&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
  </div>
 </section>
 </main>
@@ -618,13 +628,14 @@ const views=[...document.querySelectorAll('main>section')];
 views.slice(1).forEach(v=>{const a=document.createElement('a');a.className='back';a.href='#home';a.textContent='← Torna alla home';v.querySelector('.in').prepend(a)});
 const show=()=>{
  document.body.classList.toggle('m',mq.matches);
- if(!mq.matches){views.forEach(v=>v.classList.remove('cur'));return}
+ if(!mq.matches){views.forEach(v=>v.classList.remove('cur'));document.body.classList.remove('home');return}
  const id=(location.hash||'#home').slice(1);
  const el=id&&document.getElementById(id);
  let v=views.find(x=>x.id===id);
  if(!v&&el){const p=el.closest('main>section');if(!p){el.scrollIntoView();return}v=p}
  v=v||views[0];
  views.forEach(x=>x.classList.toggle('cur',x===v));
+ document.body.classList.toggle('home',v===views[0]);
  v.querySelectorAll('.rv').forEach(r=>r.classList.add('vis'));
  if(v.id===id||v===views[0])window.scrollTo(0,0);else el.scrollIntoView();
  rows.forEach(r=>r.upd());
