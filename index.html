@@ -151,7 +151,7 @@ button.sel{background:var(--or)!important;color:#140800!important;border-color:v
 /* contatti */
 .contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:28px}
 .contact .card a{color:var(--or2);font-weight:700;text-decoration:none}
-@media(min-width:701px){.contact .card:first-child{grid-row:span 2}}
+@media(min-width:701px){.contact+.map{margin-top:14px;aspect-ratio:auto;height:340px;border-radius:18px}}
 .big{font:italic 900 22px/1.2 Archivo;display:block;margin:4px 0;white-space:nowrap}
 footer{padding:36px max(5vw,16px) 100px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
@@ -643,8 +643,11 @@ addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});on
 const mq=matchMedia('(max-width:700px)');
 const views=[...document.querySelectorAll('main>section')];
 views.slice(1).forEach(v=>{const a=document.createElement('a');a.className='back';a.href='#home';a.textContent='← Torna alla home';v.querySelector('.in').prepend(a)});
+const mapEl=document.querySelector('.map'),mapCard=mapEl.parentElement,contactGrid=document.querySelector('.contact');
 const show=()=>{
  document.body.classList.toggle('m',mq.matches);
+ if(mq.matches){if(mapEl.parentElement!==mapCard)mapCard.insertBefore(mapEl,mapCard.querySelector('a[href*="maps/search"]:last-child'))}
+ else if(mapEl.previousElementSibling!==contactGrid)contactGrid.after(mapEl);
  if(!mq.matches){views.forEach(v=>v.classList.remove('cur'));document.body.classList.remove('home');return}
  const id=(location.hash||'#home').slice(1);
  const el=id&&document.getElementById(id);
