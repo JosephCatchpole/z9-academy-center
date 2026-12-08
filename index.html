@@ -170,21 +170,32 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.2) contrast(1.05)}
 .mapfb{position:absolute;inset:0;display:grid;place-items:center;color:var(--or2);font-weight:800;text-decoration:none}
 /* mobile app-like views */
-.tiles,.mbar,.back,.mline{display:none}
+.tiles,.mbar,.back,.mline,.th{display:none}
 @media(max-width:700px){
  body.m main>section{display:none}
  body.m main>section.cur{display:block;animation:vin .35s cubic-bezier(.2,.7,.2,1) both}
  @keyframes vin{from{opacity:0;transform:translateX(18px)}}
  body.m .links{display:none}
  body.m .nav{flex-wrap:nowrap}
- body.m .hero .kick,body.m .hero .lead,body.m .hero .ctas,body.m .hero .facts,body.m .doors,body.m #swD+.dots,body.m .poster .b,body.m .tag{display:none}
- body.m .hero{padding-bottom:28px!important}
+ body.m .hero .kick,body.m .hero .lead,body.m .hero .ctas,body.m .hero .facts,body.m .doors,body.m #swD+.dots{display:none}
+ body.m .hgrid{min-height:calc(100svh - 190px);display:flex;flex-direction:column;justify-content:center;gap:22px}
+ body.m .poster{aspect-ratio:1/.92;width:100%}
+ body.m .poster .a{inset:0 0 8% 12%}
+ body.m .poster .b{width:40%}
+ .cue{display:none}
+ body.m .cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 0;color:var(--mute);font-size:13px;font-weight:700;text-decoration:none}
+ body.m .cue i{width:22px;height:22px;border-right:3px solid var(--or);border-bottom:3px solid var(--or);transform:rotate(45deg);animation:cue 1.6s ease-in-out infinite}
+ @keyframes cue{50%{transform:translateY(6px) rotate(45deg)}}
+ body.m .tilewrap{min-height:calc(100svh - 132px);display:flex;flex-direction:column;padding-top:28px}
+ body.m .tilewrap .th{display:block;font-size:34px;margin-bottom:4px}
+ body.m .tilewrap .tiles{flex:1;grid-template-rows:1fr 1fr;margin-top:14px}
+ body.m .tile{min-height:150px}
+ body.m .tile b{font-size:24px}
+ body.m .hero{padding-bottom:28px!important;padding-top:14px!important}
  body.m .hero h1{font-size:44px}
  body.m .mline{display:block;color:#dcddd5;font-size:16px;margin:10px 0 0}
  body.m .hgrid{gap:16px}
- body.m .hero h1{font-size:40px}
- body.m .poster{aspect-ratio:2.4/1}
- body.m .poster .a img{object-position:50% 62%}
+ body.m .hero h1{font-size:46px}
  body.m .poster .a{inset:0}
  body.m .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
  .tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;padding:14px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:#1a1d18 center/cover;border:1px solid #ffffff1a;transition:transform .15s}
@@ -336,12 +347,15 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
     <div class="tag">Ex Zelig, nuova vita dal 2026</div>
    </div>
   </div>
+  <a class="cue" href="#scopri"><i></i>Scorri</a>
+  <div class="tilewrap" id="scopri"><h2 class="th">Scopri lo Z9</h2>
   <nav class="tiles" aria-label="Sezioni">
    <a class="tile" href="#scuola" style="background-image:url(img/training_tech.webp)"><b>Scuola calcio</b><small>Individuale e di gruppo</small></a>
    <a class="tile" href="#tornei" style="background-image:url(img/zdcup.webp);background-position:center 30%"><b>Tornei</b><small>ZD Cup · 20 dicembre</small></a>
    <a class="tile" href="#feste" style="background-image:url(img/inauguration.webp)"><b>Feste</b><small>Compleanni al campo</small></a>
    <a class="tile" href="#struttura" style="background-image:url(img/clubhouse_night.webp)"><b>La struttura</b><small>Campi, spogliatoi, bar</small></a>
   </nav>
+  </div>
   <div class="doors" id="swD">
    <a class="door" href="#prenota"><b>Prenota un campo</b><span>Scegli giorno, ora e campo: ti confermiamo su WhatsApp.</span><em>Vedi gli orari →</em></a>
    <a class="door" href="#scuola"><b>Scuola calcio</b><span>Allenamento individuale 1 a 1 o di gruppo, dai 5 anni in su.</span><em>Prenota la prova →</em></a>
