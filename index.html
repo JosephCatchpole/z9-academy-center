@@ -151,6 +151,7 @@ button.sel{background:var(--or)!important;color:#140800!important;border-color:v
 /* contatti */
 .contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin-top:28px}
 .contact .card a{color:var(--or2);font-weight:700;text-decoration:none}
+@media(min-width:701px){.contact .card:first-child{grid-row:span 2}}
 .big{font:italic 900 22px/1.2 Archivo;display:block;margin:4px 0;white-space:nowrap}
 footer{padding:36px max(5vw,16px) 100px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
@@ -166,11 +167,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:nth-child(1){font-size:17px}.stack td:nth-child(2){text-align:right;color:var(--mute);white-space:nowrap}.stack td:nth-child(n+3){grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px}.stack td:nth-child(n+3)::before{content:attr(data-l)}}
  .hero .ctas .btn{white-space:nowrap}
 @media(max-width:420px){.hero .ctas .btn{font-size:15px;padding:0 8px}}
-.map{position:relative;margin-top:14px;border-radius:18px;overflow:hidden;border:1px solid var(--line);aspect-ratio:21/8;background:var(--card)}
+.map{position:relative;margin-top:10px;border-radius:12px;overflow:hidden;border:1px solid var(--line);aspect-ratio:4/3;background:#0f110e}
 .map iframe{position:absolute;inset:0;width:100%;height:100%;border:0;filter:grayscale(.2) contrast(1.05)}
 .mapfb{position:absolute;inset:0;display:grid;place-items:center;color:var(--or2);font-weight:800;text-decoration:none}
 /* mobile app-like views */
-.tiles,.mbar,.back,.mline,.th{display:none}
+.tiles,.mbar,.back,.mline,.th,.cue{display:none}
 @media(max-width:700px){
  body.m main>section{display:none}
  body.m main>section.cur{display:block;animation:vin .35s cubic-bezier(.2,.7,.2,1) both}
@@ -182,7 +183,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  body.m .poster{aspect-ratio:1/.92;width:100%}
  body.m .poster .a{inset:0 0 8% 12%}
  body.m .poster .b{width:40%}
- .cue{display:none}
  body.m .cue{display:flex;flex-direction:column;align-items:center;gap:2px;margin:6px auto 0;color:var(--mute);font-size:13px;font-weight:700;text-decoration:none}
  body.m .cue i{width:22px;height:22px;border-right:3px solid var(--or);border-bottom:3px solid var(--or);transform:rotate(45deg);animation:cue 1.6s ease-in-out infinite}
  @keyframes cue{50%{transform:translateY(6px) rotate(45deg)}}
@@ -191,6 +191,11 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  body.m .tilewrap .tiles{flex:1;grid-template-rows:1fr 1fr;margin-top:14px}
  body.m .tile{min-height:150px}
  body.m .tile b{font-size:24px}
+ body.m .tiles .tile{opacity:0;transform:translateY(40px) scale(.92);transition:opacity .6s cubic-bezier(.2,.7,.2,1),transform .6s cubic-bezier(.2,.8,.3,1.2);transition-delay:calc(var(--k)*90ms)}
+ body.m .tiles.on .tile{opacity:1;transform:none}
+ body.m .th{opacity:0;transform:translateX(-24px);transition:opacity .5s,transform .5s}
+ body.m .tilewrap.on .th{opacity:1;transform:none}
+ body.m .hero .hgrid>div:first-child,body.m .poster{will-change:transform,opacity}
  body.m .hero{padding-bottom:28px!important;padding-top:14px!important}
  body.m .hero h1{font-size:44px}
  body.m .mline{display:block;color:#dcddd5;font-size:16px;margin:10px 0 0}
@@ -211,7 +216,6 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  body.m .wa{display:none}
  body.m.home #contatti{display:block;padding-top:8px;background:var(--bg);border:0}
  body.m.home #contatti .back{display:none}
- body.m .map{aspect-ratio:4/3}
  body.m .contact{gap:10px;margin-top:16px}
  body.m .contact .card{padding:16px 18px}
  body.m .contact .card h3{font-size:19px;margin-bottom:4px}
@@ -350,10 +354,10 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
   <a class="cue" href="#scopri"><i></i>Scorri</a>
   <div class="tilewrap" id="scopri"><h2 class="th">Scopri lo Z9</h2>
   <nav class="tiles" aria-label="Sezioni">
-   <a class="tile" href="#scuola" style="background-image:url(img/training_tech.webp)"><b>Scuola calcio</b><small>Individuale e di gruppo</small></a>
-   <a class="tile" href="#tornei" style="background-image:url(img/zdcup.webp);background-position:center 30%"><b>Tornei</b><small>ZD Cup · 20 dicembre</small></a>
-   <a class="tile" href="#feste" style="background-image:url(img/inauguration.webp)"><b>Feste</b><small>Compleanni al campo</small></a>
-   <a class="tile" href="#struttura" style="background-image:url(img/clubhouse_night.webp)"><b>La struttura</b><small>Campi, spogliatoi, bar</small></a>
+   <a class="tile" href="#scuola" style="--k:0;background-image:url(img/training_tech.webp)"><b>Scuola calcio</b><small>Individuale e di gruppo</small></a>
+   <a class="tile" href="#tornei" style="--k:1;background-image:url(img/zdcup.webp);background-position:center 30%"><b>Tornei</b><small>ZD Cup · 20 dicembre</small></a>
+   <a class="tile" href="#feste" style="--k:2;background-image:url(img/inauguration.webp)"><b>Feste</b><small>Compleanni al campo</small></a>
+   <a class="tile" href="#struttura" style="--k:3;background-image:url(img/clubhouse_night.webp)"><b>La struttura</b><small>Campi, spogliatoi, bar</small></a>
   </nav>
   </div>
   <div class="doors" id="swD">
@@ -502,12 +506,11 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
  <div class="in">
   <h2 class="rv">Contatti</h2>
   <div class="contact">
-   <div class="card rv"><h3>Dove siamo</h3><p>Via Lucera km 3,2 (SS17)<br>71121 Foggia</p><a href="https://www.google.com/maps/search/?api=1&query=Z9+Academy+Center+Via+Lucera+Foggia" rel="noopener">Apri in Google Maps →</a></div>
+   <div class="card rv"><h3>Dove siamo</h3><p>Via Lucera km 3,2 (SS17)<br>71121 Foggia</p><div class="map"><a class="mapfb" href="https://www.google.com/maps/search/?api=1&query=Z9+Academy+Center+Via+Lucera+Foggia" rel="noopener">Apri in Google Maps →</a><iframe title="Mappa Z9 Academy Center" src="https://www.google.com/maps?q=Z9+Academy+Center,+Via+Lucera,+Foggia&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div><a href="https://www.google.com/maps/search/?api=1&query=Z9+Academy+Center+Via+Lucera+Foggia" rel="noopener" style="display:inline-block;margin-top:10px">Indicazioni stradali →</a></div>
    <div class="card rv" style="--i:1"><h3>Centro e campi</h3><span class="big">328 694 2047</span><a href="https://wa.me/393286942047" rel="noopener">Scrivi su WhatsApp →</a><p class="note">Orari di apertura: <span class="ph">da confermare</span></p></div>
    <div class="card rv" style="--i:2"><h3>Scuola calcio</h3><span class="big">377 394 6055</span><a href="https://wa.me/393773946055" rel="noopener">Scrivi su WhatsApp →</a><p class="note">Iscrizioni aperte</p></div>
    <div class="card rv" style="--i:3"><h3>Seguici</h3><p><a href="https://www.instagram.com/z9_academy_center_/" rel="noopener">Instagram Center</a><br><a href="https://www.instagram.com/z9_academy_/" rel="noopener">Instagram Academy</a><br><a href="https://www.facebook.com/Z9AcademyCenter/" rel="noopener">Facebook</a></p></div>
   </div>
-  <div class="map rv"><a class="mapfb" href="https://www.google.com/maps/search/?api=1&query=Z9+Academy+Center+Via+Lucera+Foggia" rel="noopener">Apri la mappa in Google Maps →</a><iframe title="Mappa Z9 Academy Center" src="https://www.google.com/maps?q=Z9+Academy+Center,+Via+Lucera,+Foggia&amp;output=embed" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe></div>
  </div>
 </section>
 </main>
@@ -652,11 +655,26 @@ const show=()=>{
  document.body.classList.toggle('home',v===views[0]);
  v.querySelectorAll('.rv').forEach(r=>r.classList.add('vis'));
  if(v.id===id||v===views[0])window.scrollTo(0,0);else el.scrollIntoView();
+ setTimeout(()=>window.dispatchEvent(new Event('scroll')),0);
  rows.forEach(r=>r.upd());
 };
 addEventListener('hashchange',show);
 mq.addEventListener?mq.addEventListener('change',show):mq.addListener(show);
 show();
+// mobile scroll animations: hero parallax + tiles fly in
+const heroT=document.querySelector('.hero .hgrid>div:first-child'),heroP=document.querySelector('.poster'),cue=document.querySelector('.cue');
+const tw=document.querySelector('.tilewrap'),tl=document.querySelector('.tiles');
+const rm=matchMedia('(prefers-reduced-motion:reduce)');
+let tk=false;
+const par=()=>{tk=false;
+ if(!document.body.classList.contains('home')||rm.matches){[heroT,heroP,cue].forEach(e=>e&&(e.style.transform=e.style.opacity=''));return}
+ const y=scrollY,h=innerHeight,p=Math.min(1,y/(h*.8));
+ heroT.style.transform=`translateY(${-y*.35}px)`;heroT.style.opacity=1-p*1.2;
+ heroP.style.transform=`translateY(${y*.12}px) scale(${1-p*.12}) rotate(${-p*3}deg)`;heroP.style.opacity=1-p*.9;
+ cue.style.opacity=1-p*3;
+};
+addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(par)}},{passive:true});
+if('IntersectionObserver' in window){const tio=new IntersectionObserver(es=>es.forEach(x=>{x.target.classList.toggle('on',x.isIntersecting)}),{threshold:.25});[tw,tl].forEach(e=>tio.observe(e))}else{tw.classList.add('on');tl.classList.add('on')}
 // cookie banner
 const ck=$('#ck');let seen=null;try{seen=localStorage.getItem('z9ck')}catch(_){}
 if(!seen)ck.classList.add('on');
