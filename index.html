@@ -166,6 +166,43 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
 @media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;grid-template-columns:1fr auto;gap:4px 12px;padding:14px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}.stack td:nth-child(1){font-size:17px}.stack td:nth-child(2){text-align:right;color:var(--mute);white-space:nowrap}.stack td:nth-child(n+3){grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mute);font-size:14px}.stack td:nth-child(n+3)::before{content:attr(data-l)}}
  .hero .ctas .btn{white-space:nowrap}
 @media(max-width:420px){.hero .ctas .btn{font-size:15px;padding:0 8px}}
+/* mobile app-like views */
+.tiles,.mbar,.back,.mline{display:none}
+@media(max-width:700px){
+ body.m main>section{display:none}
+ body.m main>section.cur{display:block;animation:vin .35s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes vin{from{opacity:0;transform:translateX(18px)}}
+ body.m .links{display:none}
+ body.m .nav{flex-wrap:nowrap}
+ body.m .hero .lead,body.m .hero .ctas,body.m .hero .facts,body.m .doors,body.m #swD+.dots,body.m .poster .b,body.m .tag{display:none}
+ body.m .hero{padding-bottom:28px!important}
+ body.m .hero h1{font-size:44px}
+ body.m .mline{display:block;color:#dcddd5;font-size:16px;margin:10px 0 0}
+ body.m .hgrid{gap:16px}
+ body.m .hero h1{font-size:40px}
+ body.m .poster{aspect-ratio:2.4/1}
+ body.m .poster .a img{object-position:50% 62%}
+ body.m .poster .a{inset:0}
+ body.m .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:18px}
+ .tile{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-height:112px;padding:14px;border-radius:18px;overflow:hidden;text-decoration:none;color:#fff;background:#1a1d18 center/cover;border:1px solid #ffffff1a;transition:transform .15s}
+ .tile:active{transform:scale(.97)}
+ .tile::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 20%,#000d)}
+ .tile>*{position:relative}
+ .tile b{font:italic 900 20px/1.05 Archivo;font-stretch:88%}
+ .tile small{font-size:13px;color:#e4e4dc;margin-top:3px}
+ .tile.big{grid-column:1/-1;min-height:96px;background:var(--or);color:#140800}
+ .tile.big::before{display:none}.tile.big small{color:#3a1800}
+ body.m .back{display:flex;align-items:center;gap:6px;min-height:44px;margin:-10px 0 10px;color:var(--or2);font-weight:800;text-decoration:none;font-size:16px}
+ body.m .band{padding-top:22px}
+ body.m .wa{display:none}
+ body.m .mbar{display:grid;grid-template-columns:1.3fr 1fr;gap:8px;position:fixed;left:0;right:0;bottom:0;z-index:40;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#0b0c0af2;backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+ .mbar .btn{min-height:50px;padding:0 10px}
+ .mbar .wa2{background:#25d366;color:#062b14}
+ body.m{padding-bottom:76px}
+ body.m footer{padding-bottom:30px}
+ body.m .ck{bottom:86px}
+ body.m header .nav>.btn{display:none}
+}
 /* polish: motion, swipe, lightbox */
 header{transition:background .3s,box-shadow .3s}
 header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
@@ -272,13 +309,14 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
 </div></header>
 
 <main id="top">
-<section class="hero band" style="padding-bottom:0">
+<section class="hero band" id="home" style="padding-bottom:0">
  <div class="in">
   <div class="hgrid">
    <div>
     <div class="kick"><i></i>Via Lucera km 3,2 · Foggia</div>
     <h1>Z9 Academy Center <span>si gioca qui.</span></h1>
     <p class="lead">La nuova casa di Z9 Academy: tre campi da calcio a 6 in erba sintetica per le tue partite, la scuola calcio di tecnica individuale, i tornei giovanili e le feste di compleanno, con bar e spogliatoi a due passi dal campo.</p>
+    <p class="mline">Calcio a 6, scuola calcio, tornei e feste a Foggia.</p>
     <div class="ctas"><a class="btn or" href="#prenota">Prenota un campo</a><a class="btn gh" href="#scuola">Scuola calcio</a><a class="btn gh" href="#feste">Prenota la tua festa</a></div>
     <div class="facts"><div><b>3 campi</b>calcio a 6, illuminati</div><div><b>Erba sintetica</b>stesso standard su tutti</div><div><b>100%</b>recensioni positive su Facebook</div></div>
    </div>
@@ -288,6 +326,13 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
     <div class="tag">Ex Zelig, nuova vita dal 2026</div>
    </div>
   </div>
+  <nav class="tiles" aria-label="Sezioni">
+   <a class="tile" href="#scuola" style="background-image:url(img/training_tech.webp)"><b>Scuola calcio</b><small>Individuale e di gruppo</small></a>
+   <a class="tile" href="#tornei" style="background-image:url(img/zdcup.webp);background-position:center 30%"><b>Tornei</b><small>ZD Cup · 20 dicembre</small></a>
+   <a class="tile" href="#feste" style="background-image:url(img/inauguration.webp)"><b>Feste</b><small>Compleanni al campo</small></a>
+   <a class="tile" href="#struttura" style="background-image:url(img/clubhouse_night.webp)"><b>La struttura</b><small>Campi, spogliatoi, bar</small></a>
+   <a class="tile" href="#contatti" style="background-image:url(img/team_kids.webp);grid-column:1/-1;min-height:90px;background-position:center 35%"><b>Contatti</b><small>Mappa e telefoni</small></a>
+  </nav>
   <div class="doors" id="swD">
    <a class="door" href="#prenota"><b>Prenota un campo</b><span>Scegli giorno, ora e campo: ti confermiamo su WhatsApp.</span><em>Vedi gli orari →</em></a>
    <a class="door" href="#scuola"><b>Scuola calcio</b><span>Allenamento individuale 1 a 1 o di gruppo, dai 5 anni in su.</span><em>Prenota la prova →</em></a>
@@ -448,6 +493,7 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
  <div>Privacy policy e cookie policy <span class="ph">testi GDPR da inserire</span> · <a href="#" id="ckOpen">Preferenze cookie</a></div>
 </div></footer>
 
+<div class="mbar"><a class="btn or" href="#prenota">Prenota un campo</a><a class="btn wa2" href="https://wa.me/393286942047" rel="noopener">WhatsApp</a></div>
 <a class="wa" href="https://wa.me/393286942047" rel="noopener" aria-label="Scrivici su WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.2 2.2 2.2 0 0 0 .1-1.3c0-.1-.2-.2-.4-.3z"/></svg><span>WhatsApp</span></a>
 
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Foto della struttura">
@@ -566,6 +612,26 @@ const onScroll=()=>{hd.classList.toggle('sc',scrollY>10);
  const a=navA[k]||null;if(a!==curA){navA.forEach(x=>x.classList.toggle('on',x===a));curA=a;
   if(a){const L=a.parentElement;L.scrollTo({left:a.offsetLeft-L.clientWidth/2+a.offsetWidth/2,behavior:'smooth'})}}};
 addEventListener('scroll',()=>requestAnimationFrame(onScroll),{passive:true});onScroll();
+// mobile: one view per section
+const mq=matchMedia('(max-width:700px)');
+const views=[...document.querySelectorAll('main>section')];
+views.slice(1).forEach(v=>{const a=document.createElement('a');a.className='back';a.href='#home';a.textContent='← Torna alla home';v.querySelector('.in').prepend(a)});
+const show=()=>{
+ document.body.classList.toggle('m',mq.matches);
+ if(!mq.matches){views.forEach(v=>v.classList.remove('cur'));return}
+ const id=(location.hash||'#home').slice(1);
+ const el=id&&document.getElementById(id);
+ let v=views.find(x=>x.id===id);
+ if(!v&&el){const p=el.closest('main>section');if(!p){el.scrollIntoView();return}v=p}
+ v=v||views[0];
+ views.forEach(x=>x.classList.toggle('cur',x===v));
+ v.querySelectorAll('.rv').forEach(r=>r.classList.add('vis'));
+ if(v.id===id||v===views[0])window.scrollTo(0,0);else el.scrollIntoView();
+ rows.forEach(r=>r.upd());
+};
+addEventListener('hashchange',show);
+mq.addEventListener?mq.addEventListener('change',show):mq.addListener(show);
+show();
 // cookie banner
 const ck=$('#ck');let seen=null;try{seen=localStorage.getItem('z9ck')}catch(_){}
 if(!seen)ck.classList.add('on');
