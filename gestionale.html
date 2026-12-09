@@ -88,7 +88,7 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;padding-top:10px;text-align:right;padding-right:2px}
 .slot{min-height:42px;border-radius:7px;border:1px dashed #ffffff1a;background:#ffffff04;padding:3px 4px;font-size:12px;overflow:hidden;min-width:0;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
 .slot:hover{border-color:var(--or2);background:#ff6b1a10}
-.slot.bk{border:0;color:#fff;cursor:pointer}
+.slot.bk{border:0;color:#fff;cursor:pointer;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .slot.bk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.25}
 .slot.bk small{font-size:10.5px;display:block}
 .g1 .slot{min-height:52px;padding:6px 8px}.g1 .slot.bk b{white-space:normal;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.g1 .slot.bk small{font-size:11px}
@@ -97,6 +97,21 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .slot.bk{background:var(--c)}
 .slot.pend{background:color-mix(in srgb,var(--c) 16%,transparent)!important;border:2px dashed var(--c)!important;color:var(--ink)}
 .slot.pend small{color:var(--c);opacity:1;font-weight:700}
+.slot.grp{background:color-mix(in srgb,var(--c) 22%,#0b0b0b)!important;border:1px solid var(--c)!important;color:var(--ink);display:flex;flex-direction:column;justify-content:space-between;gap:3px}
+.slot.grp.hasn{border:2px dashed var(--c)!important}
+.slot.grp b{color:#fff}.slot.grp small{color:#cfe0ff!important;opacity:1!important}
+.fill{display:flex;gap:2px;height:7px;width:100%}
+.fill i{flex:1;border-radius:2px;background:#ffffff1c;box-shadow:inset 0 0 0 1px #ffffff22}
+.fill i.o{background:var(--c);box-shadow:none}
+.fill i.n{background:repeating-linear-gradient(135deg,var(--c) 0 2px,transparent 2px 4px);box-shadow:inset 0 0 0 1px var(--c)}
+.g1 .fill{height:9px;max-width:220px}
+.pct{font-size:10px;color:var(--mute);font-variant-numeric:tabular-nums}
+.gl{display:grid;gap:8px;max-height:52vh;overflow:auto}
+.gl .row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;padding:10px;border-radius:12px;background:#ffffff08;border:1px solid #ffffff14}
+.gl .row.n{border:1.5px dashed var(--c2)}
+.gl .row b{display:block}.gl .row .mute{font-size:13px}
+.gl .acts{display:flex;gap:6px}.gl .acts button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0a;color:var(--ink);font-weight:800;cursor:pointer}
+.gl .acts [data-ga=ok]{border-color:#3ddc8466;color:#6ff0a6}.gl .acts [data-ga=del]{border-color:#ff6b6b66;color:#ff9a9a}.gl .acts [data-ga=del].sure{background:#ff6b6b33}
 .slot.hit{animation:hit 1.2s 2}
 @keyframes hit{50%{box-shadow:0 0 0 6px #ff8a3d88}}
 .req.hit{animation:hit 1.2s 2}
@@ -257,7 +272,15 @@ const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
 const fmtD=s=>{const d=pd(s);return `${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()].slice(0,3)}`};
 const eur=n=>'€ '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const hh=h=>String(h).padStart(2,'0')+':00';
+// capienza lezioni 1to1: piu allievi nello stesso slot, ognuno col suo mister
+const CAP=5;
+const act=y=>y.st==='ok'||y.st==='new';
+const inSlot=(d,h,f)=>DB.filter(y=>y.date===d&&y.hour===h&&y.field===f&&act(y));
+// items possono andare in (d,h,f)? lezioni si sommano fino a CAP, il resto vuole lo slot libero
+const fits=(d,h,f,items)=>{const o=inSlot(d,h,f).filter(y=>!items.includes(y));if(!o.length)return items.length<=CAP||items[0].type!=='lez';return items.every(y=>y.type==='lez')&&o.every(y=>y.type==='lez')&&o.length+items.length<=CAP};
 // demo data
+const KIDS=['Leonardo Pinto','Tommaso Russo','Gabriele Ferri','Riccardo Lepore','Mattia Curci','Edoardo Gatta','Samuele Cela','Andrea Notarangelo','Christian Bianchi','Lorenzo De Luca','Diego Colucci','Alessio Rinaldi'];
+const COACH=['Mister Rinaldi','Mister Colucci','Mister Gatta'];
 const NAMES=['Marco Russo','Anna De Luca','Giuseppe Ferri','Luca Bianchi','Sara Colucci','Antonio Rinaldi','Francesca Lepore','Davide Gatta','Michele Cela','Roberta Pinto','Matteo Curci','Giulia Notarangelo'];
 function seed(){
  const b=[];let id=1000;
@@ -272,14 +295,23 @@ function seed(){
  const t1=ymd(addD(today,1)),t2=ymd(addD(today,2)),t3=ymd(addD(today,3)),t4=ymd(addD(today,4));
  b.push({id:142,name:'Marco Russo',tel:'347 123 4567',type:'campo',date:t2,hour:21,field:2,st:'new',src:'sito'});
  b.push({id:141,name:'Anna De Luca',tel:'339 555 0101',type:'festa',date:t4,hour:16,field:3,st:'new',src:'sito',note:'festa per Sofia, 7 anni · 18 invitati'});
- b.push({id:140,name:'Giuseppe Ferri',tel:'320 777 1212',type:'lez',date:t1,hour:10,field:1,st:'new',src:'sito',note:'portiere, 12 anni'});
  b.push({id:143,name:'ASD Real Foggia',tel:'349 888 3434',type:'torneo',date:t3,hour:9,field:1,st:'new',src:'WhatsApp',note:'iscrizione squadra ZD Cup'});
- b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field);if(k>=0)b.splice(k,1)}});
+ const grp=(d,h,f,list)=>{for(let k=b.length-1;k>=0;k--){const y=b[k];if(y.date===d&&y.hour===h&&y.field===f)b.splice(k,1)}list.forEach(([n,st,i])=>b.push({id:i||id++,name:n,tel:'3'+String(40+id%50)+' '+String(100+id%900)+' '+String(1000+id*37%9000),type:'lez',date:d,hour:h,field:f,st,src:st==='new'?'sito':'telefono',coach:COACH[(id+h)%COACH.length]}))};
+ const K=i=>KIDS[i%KIDS.length];
+ grp(t0,16,1,[[K(0),'ok'],[K(1),'ok'],[K(2),'ok'],[K(3),'new']]);
+ grp(t0,17,1,[[K(4),'ok'],[K(5),'ok'],[K(6),'ok'],[K(7),'ok'],[K(8),'ok']]);
+ grp(t1,10,1,[[K(9),'ok'],[K(10),'ok']]);
+ b.push({id:140,name:'Giuseppe Ferri',tel:'320 777 1212',type:'lez',date:t1,hour:10,field:1,st:'new',src:'sito',note:'portiere, 12 anni',coach:'Mister Rinaldi'});
+ grp(t2,16,2,[[K(11),'ok'],[K(0),'new'],[K(3),'new']]);
+ grp(t3,17,1,[[K(2),'ok']]);
+ for(let i=-14;i<0;i++){const d=ymd(addD(today,i)),wd=addD(today,i).getDay();if(wd>0&&wd<6)grp(d,17,1,[...Array(2+(i*7+70)%4)].map((_,j)=>[K(j+i+20),'ok']))}
+ b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field&&!(x.type==='lez'&&y.type==='lez'));if(k>=0)b.splice(k,1)}});
+ b.forEach(x=>{if(x.type==='lez'&&!x.coach)x.coach=COACH[x.id%COACH.length]});
  return b;
 }
-let DB;try{DB=JSON.parse(localStorage.getItem('z9db5')||'null')}catch(_){DB=null}
+let DB;try{DB=JSON.parse(localStorage.getItem('z9db6')||'null')}catch(_){DB=null}
 if(!Array.isArray(DB))DB=seed();
-const save=()=>{try{localStorage.setItem('z9db5',JSON.stringify(DB))}catch(_){}};
+const save=()=>{try{localStorage.setItem('z9db6',JSON.stringify(DB))}catch(_){}};
 const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();t.classList.remove('on')};t.append(b)}t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?5000:2200)};
 // login
 const app=$('#app'),login=$('#login');
@@ -306,7 +338,7 @@ function renderReq(){
  const list=pend.filter(x=>filt==='all'||x.type===filt);
  $('#reqs').innerHTML=list.length?list.map(x=>{const T=TYPES[x.type];return `<div class="card req" data-id="${x.id}"><span class="dot" style="background:${T.c}"></span>
   <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>${esc(x.name)}</h3><span class="chip n">NUOVA</span><span class="chip">#${x.id}</span></div>
-  <div class="meta">${T.n} · Campo ${x.field} · <b style="color:var(--ink)">${fmtD(x.date)} · ${hh(x.hour)}</b></div>
+  <div class="meta">${T.n}${x.type==='lez'?` (${inSlot(x.date,x.hour,x.field).length}/${CAP} nello slot)`:''} · Campo ${x.field} · <b style="color:var(--ink)">${fmtD(x.date)} · ${hh(x.hour)}</b></div>
   <div class="meta">${esc(x.tel)} · dal ${esc(x.src)}${x.note?' · '+esc(x.note):''}</div></div>
   <div class="act"><span class="price">€ ${T.p}</span><button class="btn gh sm" data-go title="Vedi nella griglia">Griglia</button><button class="btn gh sm" data-no>Rifiuta</button><button class="btn gn sm" data-ok>Approva</button></div></div>`}).join('')
   :`<div class="card empty"><h3>Tutto in ordine</h3><p>Nessuna richiesta da confermare.</p></div>`;
@@ -320,7 +352,7 @@ $('#reqs').addEventListener('click',e=>{const c=e.target.closest('.req');if(!c)r
 // griglia
 let day=new Date(today);
 const goTab=v=>document.querySelector(`.tab[data-v="${v}"]`).click();
-function goSlot(x){day=pd(x.date);goTab('day');const el=document.querySelector(`.slot[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});el.classList.add('hit')}}
+function goSlot(x){day=pd(x.date);goTab('day');const el=document.querySelector(`.slot[data-id="${x.id}"]`)||document.querySelector(`.slot[data-g="${x.date}|${x.hour}|${x.field}"]`);if(el){el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});el.classList.add('hit')}}
 function goReq(x){filt='all';goTab('req');renderReq();const el=document.querySelector(`.req[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit')}}
 const monday=d=>addD(d,-((d.getDay()+6)%7));
 const mobQ=matchMedia('(max-width:800px)');
@@ -335,39 +367,42 @@ function renderDay(){
  const g=$('#grid');g.className='grid '+(mob?'g1':'g7');
  let h='<div class="corner"></div>'+DD.map(d=>`<div class="dh ${ymd(d)===tk?'today':''}">${mob?GGL[d.getDay()]:GG[d.getDay()]} <b>${d.getDate()}</b></div>`).join('');
  h+='<div class="corner"></div>'+DD.map(d=>`<div class="fhs">${[1,2,3].map(f=>`<div class="fh">${mob?'Campo ':'C'}${f}</div>`).join('')}</div>`).join('');
- HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;DD.forEach(dd=>{const d=ymd(dd);h+=`<div class="day ${d===tk?'today':''}">`;[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));
-  if(x){const sn=short(x.name);h+=`<button class="slot bk${x.st==='new'?' pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n+(x.st==='new'?' · da approvare':''))}">${mob?`<b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small>`:`<b>${esc(sn.a)}</b><small>${esc(sn.b)}</small>`}</button>`}
+ HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;DD.forEach(dd=>{const d=ymd(dd);h+=`<div class="day ${d===tk?'today':''}">`;[1,2,3].forEach(f=>{const S=inSlot(d,H,f),x=S[0];
+  if(x&&x.type==='lez'){const o=S.filter(y=>y.st==='ok').length,n=S.length-o,fr=Math.max(0,CAP-S.length),pc=Math.round(fr/CAP*100);
+   h+=`<button class="slot bk grp${n?' hasn':''}" style="--c:${TYPES.lez.c}" data-g="${d}|${H}|${f}" title="${esc(`Lezioni 1to1 ${S.length}/${CAP} · ${o} confermate · ${n} da approvare · ${fr} posti liberi`)}">${mob?`<b>1to1 · ${S.length}/${CAP}</b><small>${fr?`${pc}% libero`:'Completo'}${n?` · ${n} da appr.`:''}</small>`:`<b>${S.length}/${CAP}</b>`}<span class="fill">${'<i class="o"></i>'.repeat(o)}${'<i class="n"></i>'.repeat(n)}${'<i></i>'.repeat(fr)}</span>${mob?'':`<span class="pct">${fr?pc+'% lib.':'pieno'}</span>`}</button>`}
+  else if(x){const sn=short(x.name);h+=`<button class="slot bk${x.st==='new'?' pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n+(x.st==='new'?' · da approvare':''))}">${mob?`<b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small>`:`<b>${esc(sn.a)}</b><small>${esc(sn.b)}</small>`}</button>`}
   else h+=`<button class="slot" data-d="${d}" data-h="${H}" data-f="${f}" aria-label="Libero, ${fmtD(d)} Campo ${f} ${hh(H)}">+</button>`});h+='</div>'})});
  g.innerHTML=h;
  const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
  $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
- $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>'+(mob?'<span>Tieni premuto un riquadro per spostarlo, anche su un altro giorno della striscia</span>':'<span>Trascina per spostare · tocca per nome completo e azioni</span>');
+ $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span><span class="fill" style="width:60px;display:inline-flex;vertical-align:middle;margin-right:6px"><i class="o" style="--c:var(--c2)"></i><i class="o" style="--c:var(--c2)"></i><i class="n" style="--c:var(--c2)"></i><i></i><i></i></span>1to1: pieno = confermati · righe = da approvare · vuoto = posti liberi (max '+CAP+')</span>'+(mob?'<span>Tieni premuto un riquadro per spostarlo, anche su un altro giorno della striscia</span>':'<span>Trascina per spostare · tocca per nome completo e azioni</span>');
 }
 mobQ.addEventListener?mobQ.addEventListener('change',renderDay):mobQ.addListener(renderDay);
 $('#wdays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=pd(b.dataset.d);renderDay()});
 $('#dPrev').onclick=()=>{day=addD(day,-7);renderDay()};$('#dNext').onclick=()=>{day=addD(day,7);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
 $('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goSlot(DB.find(y=>y.id==b.dataset.id))});
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
+ if(s.dataset.g){const [d,h,f]=s.dataset.g.split('|');openGrp(d,+h,+f);return}
  if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
  openNew(s.dataset.d,+s.dataset.h,+s.dataset.f)});
 // drag & drop sulla griglia (mouse e dito: tieni premuto sul telefono)
 {
 const grid=$('#grid'),wd=$('#wdays');
 let dr=null,ghost=null,lp=null,justDragged=false,over=null;
-const busyAt=(d,h,f,self)=>DB.some(y=>y!==self&&y.date===d&&y.hour===h&&y.field===f&&(y.st==='ok'||y.st==='new'));
+const slotOf=s=>{if(s.dataset.g){const [d,h,f]=s.dataset.g.split('|');return[d,+h,+f]}if(s.dataset.id){const b=DB.find(q=>q.id==s.dataset.id);return[b.date,b.hour,b.field]}return[s.dataset.d,+s.dataset.h,+s.dataset.f]};
 const target=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
- const s=el.closest('#grid .slot');if(s)return s.classList.contains('bk')&&s.dataset.id!=dr.x.id?{el:s,ok:false}:(s.dataset.id==dr.x.id?{el:s,ok:false,self:true}:{el:s,ok:!busyAt(s.dataset.d,+s.dataset.h,+s.dataset.f,dr.x),d:s.dataset.d,h:+s.dataset.h,f:+s.dataset.f});
- const w=el.closest('#wdays button');if(w)return{el:w,ok:!busyAt(w.dataset.d,dr.x.hour,dr.x.field,dr.x),d:w.dataset.d,h:dr.x.hour,f:dr.x.field,day:true};
+ const s=el.closest('#grid .slot');if(s){if(s===dr.src)return{el:s,ok:false,self:true};const [d,h,f]=slotOf(s);return{el:s,ok:fits(d,h,f,dr.items),d,h,f}}
+ const w=el.closest('#wdays button');if(w)return{el:w,ok:fits(w.dataset.d,dr.x.hour,dr.x.field,dr.items),d:w.dataset.d,h:dr.x.hour,f:dr.x.field,day:true};
  return null};
 const clearOver=()=>{if(over){over.el.classList.remove('drop-ok','drop-no');over=null}};
-function start(src,x,y){const b=DB.find(q=>q.id==src.dataset.id);if(!b)return;dr={x:b,src};src.classList.add('drag-src');document.body.classList.add('dragging');
- ghost=document.createElement('div');ghost.className='ghost';ghost.style.background=TYPES[b.type].c;ghost.innerHTML=`${esc(b.name)}<small>${TYPES[b.type].n}${b.st==='new'?' · da approvare':''}</small>`;document.body.append(ghost);move(x,y);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}}
+function start(src,x,y){const [sd,sh,sf]=slotOf(src),items=src.dataset.g?inSlot(sd,sh,sf):[DB.find(q=>q.id==src.dataset.id)].filter(Boolean),b=items[0];if(!b)return;dr={x:b,items,src};src.classList.add('drag-src');document.body.classList.add('dragging');
+ ghost=document.createElement('div');ghost.className='ghost';ghost.style.background=TYPES[b.type].c;ghost.innerHTML=items.length>1||src.dataset.g?`Lezioni 1to1 · ${items.length}/${CAP}<small>${items.length} allievi si spostano insieme</small>`:`${esc(b.name)}<small>${TYPES[b.type].n}${b.st==='new'?' · da approvare':''}</small>`;document.body.append(ghost);move(x,y);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}}
 function move(x,y){ghost.style.left=x+'px';ghost.style.top=y+'px';const t=target(x,y);clearOver();if(t&&!t.self){over=t;t.el.classList.add(t.ok?'drop-ok':'drop-no')}
  if(y<70)scrollBy(0,-12);else if(y>innerHeight-90)scrollBy(0,12)}
-function end(){if(!dr)return;const t=over,b=dr.x;clearOver();ghost.remove();ghost=null;dr.src.classList.remove('drag-src');document.body.classList.remove('dragging');dr=null;justDragged=true;setTimeout(()=>justDragged=false,50);
- if(!t)return;if(!t.ok){toast('Orario già occupato');return}
- const old={date:b.date,hour:b.hour,field:b.field};b.date=t.d;b.hour=t.h;b.field=t.f;save();if(t.day)day=pd(t.d);renderReq();renderDay();
- toast(`${b.name.split(' ')[0]} spostato a ${fmtD(b.date)} ${hh(b.hour)}, Campo ${b.field}`,()=>{if(busyAt(old.date,old.hour,old.field,b)){toast('Non posso annullare: orario ora occupato');return}Object.assign(b,old);save();renderReq();renderDay()})}
+function end(){if(!dr)return;const t=over,b=dr.x,its=dr.items;clearOver();ghost.remove();ghost=null;dr.src.classList.remove('drag-src');document.body.classList.remove('dragging');dr=null;justDragged=true;setTimeout(()=>justDragged=false,50);
+ if(!t)return;if(!t.ok){toast(b.type==='lez'&&inSlot(t.d,t.h,t.f).every(y=>y.type==='lez')?`Non c'è posto: massimo ${CAP} allievi per slot`:'Orario già occupato');return}
+ const old={date:b.date,hour:b.hour,field:b.field};its.forEach(y=>{y.date=t.d;y.hour=t.h;y.field=t.f});save();if(t.day)day=pd(t.d);renderReq();renderDay();
+ toast(`${its.length>1?its.length+' allievi 1to1 spostati':b.name.split(' ')[0]+' spostato'} a ${fmtD(b.date)} ${hh(b.hour)}, Campo ${b.field}`,()=>{its.forEach(y=>{y.date='';});const okU=fits(old.date,old.hour,old.field,its);its.forEach(y=>{y.date=t.d});if(!okU){toast('Non posso annullare: orario ora occupato');return}its.forEach(y=>Object.assign(y,old));save();renderReq();renderDay()})}
 // mouse / pen
 grid.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;const s=e.target.closest('.slot.bk');if(!s)return;const sx=e.clientX,sy=e.clientY;
  const mv=ev=>{if(!dr){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>6)start(s,ev.clientX,ev.clientY)}else move(ev.clientX,ev.clientY)};
@@ -386,14 +421,15 @@ grid.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e
 const mod=$('#mod'),nf=$('#nf');
 $('#nType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
 $('#nHour').innerHTML=HOURS.map(h=>`<option value="${h}">${hh(h)}</option>`).join('');
-function openNew(d,h,f){nf.reset();nf.date.value=d||ymd(today);if(h)nf.hour.value=h;if(f)nf.field.value=f;$('#nErr').textContent='';mod.classList.add('on');setTimeout(()=>nf.name.focus(),50)}
+function openNew(d,h,f,ty){nf.reset();if(ty)nf.type.value=ty;nf.date.value=d||ymd(today);if(h)nf.hour.value=h;if(f)nf.field.value=f;$('#nErr').textContent='';mod.classList.add('on');setTimeout(()=>nf.name.focus(),50)}
 document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openNew());
 mod.querySelector('[data-close]').onclick=()=>mod.classList.remove('on');
 mod.addEventListener('click',e=>{if(e.target===mod)mod.classList.remove('on')});
 addEventListener('keydown',e=>{if(e.key==='Escape')mod.classList.remove('on')});
 nf.addEventListener('submit',e=>{e.preventDefault();
  const x={id:Math.max(...DB.map(y=>y.id))+1,name:nf.name.value.trim(),tel:nf.tel.value.trim()||'—',type:nf.type.value,date:nf.date.value,hour:+nf.hour.value,field:+nf.field.value,st:'ok',src:'telefono'};
- if(DB.some(y=>y.date===x.date&&y.hour===x.hour&&y.field===x.field&&(y.st==='ok'||y.st==='new'))){$('#nErr').textContent='Questo orario è già occupato.';return}
+ if(x.type==='lez')x.coach=COACH[0];
+ if(!fits(x.date,x.hour,x.field,[x])){const S=inSlot(x.date,x.hour,x.field);$('#nErr').textContent=x.type==='lez'&&S.every(y=>y.type==='lez')?`Slot 1to1 completo (${S.length}/${CAP}).`:'Questo orario è già occupato.';return}
  DB.push(x);save();mod.classList.remove('on');day=pd(x.date);renderAll();toast(`Prenotazione aggiunta: Campo ${x.field}, ${fmtD(x.date)} ${hh(x.hour)}`)});
 // dettaglio dalla griglia: approva, rimetti in attesa, elimina
 const det=$('#det');let cur=null;
@@ -409,6 +445,24 @@ det.addEventListener('click',e=>{if(e.target===det){det.classList.remove('on');r
  else if(a==='ok'){cur.st='ok';toast(`Confermata #${cur.id}`)}
  else if(a==='new'){cur.st='new';toast(`#${cur.id} rimessa da approvare`)}
  det.classList.remove('on');if(a!=='x'){save();renderReq();renderDay()}});
+let gk=null;
+function openGrp(d,h,f){gk=[d,h,f];const S=inSlot(d,h,f).sort((a,b)=>(a.st==='new')-(b.st==='new')||a.name.localeCompare(b.name));if(!S.length){det.classList.remove('on');return}
+ const o=S.filter(y=>y.st==='ok').length,n=S.length-o,fr=Math.max(0,CAP-S.length);cur=null;
+ $('#detC').innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip">${S.length}/${CAP} posti</span>${n?`<span class="chip n">${n} DA APPROVARE</span>`:''}<span class="chip ${fr?'ok':'n'}">${fr?fr+' liberi':'COMPLETO'}</span></div>
+ <h3 style="font-size:22px">Lezioni 1to1</h3>
+ <div class="mute"><b style="color:var(--ink)">${fmtD(d)} · ${hh(h)}</b> · Campo ${f} · € ${TYPES.lez.p} ad allievo</div>
+ <div class="fill" style="--c:${TYPES.lez.c};height:10px">${'<i class="o"></i>'.repeat(o)}${'<i class="n"></i>'.repeat(n)}${'<i></i>'.repeat(fr)}</div>
+ <div class="gl">${S.map(y=>`<div class="row ${y.st==='new'?'n':''}" data-id="${y.id}"><div><b>${esc(y.name)}</b><div class="mute">${esc(y.coach||'mister da assegnare')} · ${y.st==='new'?'<span style="color:var(--c2);font-weight:700">da approvare</span>':'confermato'}${y.note?' · '+esc(y.note):''}<br>${esc(y.tel)}</div></div>
+  <div class="acts">${y.st==='new'?'<button data-ga="ok" title="Approva" aria-label="Approva">✓</button>':'<button data-ga="new" title="Rimetti da approvare" aria-label="Rimetti da approvare">↺</button>'}<button data-ga="del" title="Elimina" aria-label="Elimina">✕</button></div></div>`).join('')}</div>
+ <div style="display:grid;gap:8px;margin-top:6px">${n?'<button class="btn gn" data-a="gall">Approva tutti</button>':''}${fr?'<button class="btn gh" data-a="gadd">+ Aggiungi allievo</button>':''}<button class="btn gh" data-a="x">Chiudi</button></div>`;
+ det.classList.add('on')}
+$('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[data-a=gall],[data-a=gadd]');if(!b||!gk)return;e.stopPropagation();
+ if(b.dataset.a==='gadd'){det.classList.remove('on');openNew(gk[0],gk[1],gk[2],'lez');return}
+ if(b.dataset.a==='gall'){inSlot(...gk).forEach(y=>y.st='ok');toast('Tutti gli allievi confermati')}
+ else{const y=DB.find(q=>q.id==b.closest('.row').dataset.id),a=b.dataset.ga;
+  if(a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicuro?';return}DB=DB.filter(q=>q!==y);toast(`${y.name} tolto dallo slot`)}
+  else if(a==='ok'){y.st='ok';toast(`${y.name} confermato`)}else{y.st='new';toast(`${y.name} rimesso da approvare`)}}
+ save();renderReq();renderDay();openGrp(...gk)});
 addEventListener('keydown',e=>{if(e.key==='Escape')det.classList.remove('on')});
 // stats
 function renderStats(){
