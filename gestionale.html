@@ -80,7 +80,9 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .slot.bk{border:0;color:#fff;cursor:pointer}
 .slot.bk b{display:block;font-size:14px}
 .slot.bk small{opacity:.85}
-.slot.pend{background-image:repeating-linear-gradient(135deg,#0000 0 8px,#0005 8px 16px)!important;outline:2px dashed #fff;outline-offset:-3px}
+.slot.bk{background:var(--c)}
+.slot.pend{background:color-mix(in srgb,var(--c) 16%,transparent)!important;border:2px dashed var(--c)!important;color:var(--ink)}
+.slot.pend small{color:var(--c);opacity:1;font-weight:700}
 .slot.hit{animation:hit 1.2s 2}
 @keyframes hit{50%{box-shadow:0 0 0 6px #ff8a3d88}}
 .req.hit{animation:hit 1.2s 2}
@@ -203,6 +205,9 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   <div class="row"><button class="btn gh" type="button" data-close>Annulla</button><button class="btn or" type="submit">Conferma</button></div>
  </form>
 </div>
+<div class="mod" id="det" role="dialog" aria-modal="true" aria-label="Dettaglio prenotazione">
+ <div class="card" id="detC"></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -230,6 +235,7 @@ function seed(){
    if(i<0&&wd===0&&h===9&&f===1){b.push({id:id++,name:'Torneo giovanile',tel:'—',type:'torneo',date:d,hour:h,field:f,st:'ok',src:'centro'});return}
    if(h>=18&&r<9||h<18&&r<3){const t=h<12&&r%2?'lez':(h>=15&&h<=17&&f===3&&r%3===0?'scuola':'campo');
     b.push({id:id++,name:NAMES[(id*7)%NAMES.length],tel:'3'+String(40+id%50)+' '+String(100+id%900)+' '+String(1000+id*37%9000),type:t,date:d,hour:h,field:f,st:'ok',src:r%2?'sito':'telefono'})}}))}
+ const t0=ymd(today);b.push({id:144,name:'Paolo Marinelli',tel:'333 202 3030',type:'campo',date:t0,hour:22,field:1,st:'new',src:'sito'});
  const t1=ymd(addD(today,1)),t2=ymd(addD(today,2)),t3=ymd(addD(today,3)),t4=ymd(addD(today,4));
  b.push({id:142,name:'Marco Russo',tel:'347 123 4567',type:'campo',date:t2,hour:21,field:2,st:'new',src:'sito'});
  b.push({id:141,name:'Anna De Luca',tel:'339 555 0101',type:'festa',date:t4,hour:16,field:3,st:'new',src:'sito',note:'festa per Sofia, 7 anni · 18 invitati'});
@@ -238,9 +244,9 @@ function seed(){
  b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field);if(k>=0)b.splice(k,1)}});
  return b;
 }
-let DB;try{DB=JSON.parse(localStorage.getItem('z9db3')||'null')}catch(_){DB=null}
+let DB;try{DB=JSON.parse(localStorage.getItem('z9db4')||'null')}catch(_){DB=null}
 if(!Array.isArray(DB))DB=seed();
-const save=()=>{try{localStorage.setItem('z9db3',JSON.stringify(DB))}catch(_){}};
+const save=()=>{try{localStorage.setItem('z9db4',JSON.stringify(DB))}catch(_){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
 // login
 const app=$('#app'),login=$('#login');
@@ -287,17 +293,17 @@ function renderDay(){
  const d=ymd(day);$('#dLbl').textContent=`${GGL[day.getDay()]} ${day.getDate()} ${MM[day.getMonth()]}`;
  let h='<div></div>'+[1,2,3].map(f=>`<div class="hd">Campo ${f}</div>`).join('');
  HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));
-  h+=x?`<button class="slot bk ${x.st==='new'?'pend':''}" style="background:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(TYPES[x.type].n)}"><b>${esc(x.name.split(' ')[0])}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
+  h+=x?`<button class="slot bk ${x.st==='new'?'pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(TYPES[x.type].n)}"><b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
    :`<button class="slot" data-h="${H}" data-f="${f}" aria-label="Libero, Campo ${f} ${hh(H)}">+ libero</button>`})});
  $('#grid').innerHTML=h;
  const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
  $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
- $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed #fff8"></i>Da approvare</span>';
+ $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>';
 }
 $('#dPrev').onclick=()=>{day=addD(day,-1);renderDay()};$('#dNext').onclick=()=>{day=addD(day,1);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
 $('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goSlot(DB.find(y=>y.id==b.dataset.id))});
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
- if(s.dataset.id){const x=DB.find(y=>y.id==s.dataset.id);if(x.st==='new'){goReq(x);return}toast(`${x.name} · ${TYPES[x.type].n} · ${x.tel}`);return}
+ if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
  openNew(ymd(day),+s.dataset.h,+s.dataset.f)});
 // nuova prenotazione
 const mod=$('#mod'),nf=$('#nf');
@@ -312,6 +318,21 @@ nf.addEventListener('submit',e=>{e.preventDefault();
  const x={id:Math.max(...DB.map(y=>y.id))+1,name:nf.name.value.trim(),tel:nf.tel.value.trim()||'—',type:nf.type.value,date:nf.date.value,hour:+nf.hour.value,field:+nf.field.value,st:'ok',src:'telefono'};
  if(DB.some(y=>y.date===x.date&&y.hour===x.hour&&y.field===x.field&&(y.st==='ok'||y.st==='new'))){$('#nErr').textContent='Questo orario è già occupato.';return}
  DB.push(x);save();mod.classList.remove('on');day=pd(x.date);renderAll();toast(`Prenotazione aggiunta: Campo ${x.field}, ${fmtD(x.date)} ${hh(x.hour)}`)});
+// dettaglio dalla griglia: approva, rimetti in attesa, elimina
+const det=$('#det');let cur=null;
+function openDet(x){cur=x;const T=TYPES[x.type];
+ $('#detC').innerHTML=`<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><span class="chip ${x.st==='new'?'n':'ok'}">${x.st==='new'?'DA APPROVARE':'CONFERMATA'}</span><span class="chip">#${x.id}</span></div>
+ <h3 style="font-size:22px">${esc(x.name)}</h3>
+ <div class="mute"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${T.c};margin-right:6px"></span>${T.n} · Campo ${x.field}<br><b style="color:var(--ink)">${fmtD(x.date)} · ${hh(x.hour)}</b> · € ${T.p}<br>${esc(x.tel)} · dal ${esc(x.src)}${x.note?'<br>'+esc(x.note):''}</div>
+ <div style="display:grid;gap:8px;margin-top:6px">${x.st==='new'?'<button class="btn gn" data-a="ok">Approva</button>':'<button class="btn gh" data-a="new">Rimetti da approvare</button>'}
+ <button class="btn gh" data-a="del" style="border-color:#ff6b6b66;color:#ff9a9a">Elimina dalla griglia</button><button class="btn gh" data-a="x">Chiudi</button></div>`;
+ det.classList.add('on')}
+det.addEventListener('click',e=>{if(e.target===det){det.classList.remove('on');return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare';return}DB=DB.filter(y=>y!==cur);toast(`Eliminata #${cur.id}`)}
+ else if(a==='ok'){cur.st='ok';toast(`Confermata #${cur.id}`)}
+ else if(a==='new'){cur.st='new';toast(`#${cur.id} rimessa da approvare`)}
+ det.classList.remove('on');if(a!=='x'){save();renderReq();renderDay()}});
+addEventListener('keydown',e=>{if(e.key==='Escape')det.classList.remove('on')});
 // stats
 function renderStats(){
  const m=today.getMonth(),y=today.getFullYear();
