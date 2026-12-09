@@ -145,7 +145,7 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .trend{display:flex;gap:3px;align-items:stretch;height:150px;margin-top:10px}
 .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .tb .tv{flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:#ffffff06;border-radius:5px;overflow:hidden}
-.tb{cursor:pointer}.tb .tv{transition:transform .2s,box-shadow .2s}.tb:hover .tv,.tb:focus-visible .tv{transform:translateY(-3px);box-shadow:0 0 0 2px #ffffff30}.tb.sel .tv{box-shadow:0 0 0 2px var(--ink)}.tb.sel span{color:var(--ink);font-weight:800}
+.tb{cursor:pointer;position:relative}.tb.now .tv{box-shadow:0 0 0 2px var(--or),0 0 18px #ff6b1a55}.tb.now span{color:var(--or);font-weight:900;overflow:visible}.tb.now::before{content:'';position:absolute;left:50%;top:-9px;transform:translateX(-50%);border:6px solid transparent;border-top-color:var(--or)}.tb.fu .tv i{opacity:.78}.trend{padding-top:10px}.tb .tv{transition:transform .2s,box-shadow .2s}.tb:hover .tv,.tb:focus-visible .tv{transform:translateY(-3px);box-shadow:0 0 0 2px #ffffff30}.tb.sel .tv{box-shadow:0 0 0 2px var(--ink)}.tb.sel span{color:var(--ink);font-weight:800}
 .tpop{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));background:#151815;border:1px solid #ffffff26;border-radius:20px;padding:16px;box-shadow:0 30px 80px #000c;display:none;transform-origin:var(--ox,50%) 100%}
 .tpop.on{display:grid;gap:12px;animation:pop .28s cubic-bezier(.2,1.3,.4,1) both}
 @keyframes pop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
@@ -162,7 +162,7 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .bar .t.st{display:flex}.bar .t.st i{border-radius:0}.bar .n small{display:block;font-size:11px;color:var(--mute);font-weight:600}
 .tb i{display:block;width:100%;background:var(--or);border-radius:5px 5px 2px 2px;transition:height .6s}
 .tb span{font-size:11px;color:var(--mute);text-align:center;white-space:nowrap;overflow:hidden}
-.trend.mese .tb span{font-size:10px}.trend.mese .tb:nth-child(odd) span{visibility:hidden}
+.trend.mese .tb span{font-size:10px}.trend.mese .tb:nth-child(odd) span{visibility:hidden}.trend .tb.now span{visibility:visible!important;font-size:11px}
 .bar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
 .bar .t{height:14px;background:#ffffff10;border-radius:99px;overflow:hidden}
 .bar .t i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
@@ -612,8 +612,8 @@ const atNow=ymd(a)<=tk&&tk<=ymd(b);$('#sNow').style.visibility=atNow?'hidden':'v
  const tot2=g=>g.reduce((s,[,o,n])=>s+o+n,0),mxB=Math.max(1,...B.map(x=>tot2(x[1])));
  $('#trendT').innerHTML=sPer==='anno'?'Andamento mese per mese':'Andamento giorno per giorno';
  $('#trend').className='trend '+sPer;
- $('#trend').innerHTML=B.map(([l,g])=>{const o=g.reduce((s,x)=>s+x[1],0),n=g.reduce((s,x)=>s+x[2],0);
-  return `<div class="tb" tabindex="0" role="button" data-s="${ymd(B0(l)[2])}" data-e="${ymd(B0(l)[3])}" aria-label="${l}: dettaglio"><div class="tv">${g.map(([k,ov])=>ov?`<i style="--c:${TYPES[k].c};height:${ov/mxB*100}%"></i>`:'').join('')}${g.map(([k,,nv])=>nv?`<i class="p" style="--c:${TYPES[k].c};height:${nv/mxB*100}%"></i>`:'').join('')}</div><span>${l}</span></div>`}).join('');
+ $('#trend').innerHTML=B.map(([l,g,bs,be])=>{const now=ymd(bs)<=tk&&tk<=ymd(be),fu=ymd(bs)>tk;const o=g.reduce((s,x)=>s+x[1],0),n=g.reduce((s,x)=>s+x[2],0);
+  return `<div class="tb${now?' now':''}${fu?' fu':''}" tabindex="0" role="button" data-s="${ymd(B0(l)[2])}" data-e="${ymd(B0(l)[3])}" aria-label="${l}: dettaglio"><div class="tv">${g.map(([k,ov])=>ov?`<i style="--c:${TYPES[k].c};height:${ov/mxB*100}%"></i>`:'').join('')}${g.map(([k,,nv])=>nv?`<i class="p" style="--c:${TYPES[k].c};height:${nv/mxB*100}%"></i>`:'').join('')}</div><span>${now?(sPer==='anno'?l+' ●':'Oggi'):l}</span></div>`}).join('');
  const pend=sum(nwP);
  $('#trendL').innerHTML=CK.map(k=>`<span><i style="background:${TYPES[k].c}"></i>${SC.find(x=>x[0]===k)[1]}</span>`).join('')+`<span><i class="p" style="--c:var(--mute)"></i>a righe = da confermare${pend?` · <b style="color:var(--ink)">${eur(pend)}</b> potenziali`:''}</span>`;
  const by=CK.map(k=>[TYPES[k],sum(okP.filter(x=>x.type===k)),sum(nwP.filter(x=>x.type===k))]).filter(([,o,n])=>o+n>0).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
