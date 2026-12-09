@@ -49,6 +49,28 @@ aside .logo{margin:0 6px 18px}
 .tab.on{background:#ff6b1a22;color:var(--ink);box-shadow:inset 3px 0 0 var(--or)}
 .tab .badge{margin-left:auto;background:var(--or);color:#140800;font-size:12px;font-weight:900;border-radius:99px;padding:0 7px;min-width:22px;text-align:center}
 .tab svg{width:20px;height:20px;flex:none}
+.tab.sub{display:none;margin:-2px 0 2px 22px;width:calc(100% - 22px);min-height:38px;font-size:14px}.tab.sub svg{width:17px;height:17px}
+.app.st .tab.sub{display:flex}.app.st .tab[data-v=stat]:not(.on){color:var(--ink)}
+.subnav{display:inline-flex;gap:4px;background:#ffffff0a;border:1px solid #ffffff1a;border-radius:99px;padding:3px;margin:0 0 14px}
+.subnav button{min-height:38px;padding:0 18px;border-radius:99px;border:0;background:none;color:var(--mute);font-weight:800;cursor:pointer}.subnav button.on{background:var(--ink);color:#111}
+.cl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-bottom:12px}
+.cc{display:grid;gap:12px;text-align:left;color:var(--ink);cursor:pointer;border:1px solid #ffffff14;font:inherit;transition:border-color .2s,transform .2s}
+.cc:hover{transform:translateY(-2px)}.cc.on{border-color:var(--k);box-shadow:0 0 0 1px var(--k),0 12px 30px #0006}
+.ch{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}.ch b{display:block;font-size:17px}.ch small{color:var(--mute);font-size:12px}
+.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--k);color:#111;font:italic 900 20px Archivo}
+.cv{text-align:right;font:italic 900 22px/1.1 Archivo}.cv small{display:block;font:700 12px Archivo;color:#6fd38e}.cv small.neg{color:#ff8f8f}
+.cc .mb{height:8px;border-radius:99px;background:#ffffff10;display:flex;overflow:hidden}.cc .mb i{display:block;height:100%;background:var(--k)}.cc .mb i.p{background:repeating-linear-gradient(135deg,var(--k) 0 3px,transparent 3px 6px)}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.cg span{background:#ffffff08;border-radius:10px;padding:8px;font-size:12px;color:var(--mute)}.cg b{display:block;color:var(--ink);font-size:16px}
+.dh2{display:flex;gap:12px;align-items:center;margin:6px 0 12px}.dh2 h3{font-size:22px}.dh2 .mute{font-size:13px}
+.cgrid{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:12px}@media(max-width:1100px){.cgrid{grid-template-columns:1fr}}
+#cDet .trend{height:130px}
+.hb{display:grid;gap:6px;margin-top:8px}.hb div{display:grid;grid-template-columns:48px 1fr 40px;gap:8px;align-items:center;font-size:13px}.hb .t{height:10px;background:#ffffff10;border-radius:99px;overflow:hidden}.hb .t i{display:block;height:100%;background:var(--k);border-radius:99px}.hb b{text-align:right}
+.wdb{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-top:8px;text-align:center;font-size:12px}.wdb .tv{height:60px;display:flex;align-items:flex-end;background:#ffffff08;border-radius:6px;overflow:hidden}.wdb i{display:block;width:100%;background:var(--k)}.wdb span{display:block;color:var(--mute);margin-top:3px}
+.tl{margin:8px 0 0;padding-left:20px;display:grid;gap:6px}.tl li{font-size:14px}.tl li span{display:inline-block;min-width:60%}.tl b{float:right;font-size:13px;color:var(--mute)}
+.tl2{display:grid;gap:6px;margin-top:8px}.tl2 button{display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:center;min-height:42px;padding:0 10px;border-radius:10px;border:1px solid #ffffff1a;background:#ffffff06;color:var(--ink);font:inherit;font-size:13px;cursor:pointer;text-align:left}.tl2 button:hover{border-color:var(--k)}
+.comp{display:inline-flex;gap:8px;align-items:center;font-size:14px;color:var(--mute)}.comp input{width:80px;min-height:38px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0a;color:var(--ink);padding:0 10px;font:inherit;font-weight:800}
+@media(max-width:800px){.tab.sub,.app.st .tab.sub{display:none}}
+@media(min-width:801px){.subnav{display:none}}
 aside .foot{margin-top:auto;display:grid;gap:6px;font-size:13px}
 main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:100%}
 .head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:18px}
@@ -238,6 +260,7 @@ body.dragging{cursor:grabbing}
   <button class="tab on" data-v="req"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Richieste<span class="badge" id="badge">0</span></button>
   <button class="tab" data-v="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Griglia</button>
   <button class="tab" data-v="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Incassi</button>
+  <button class="tab sub" data-v="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.9.8 3.1 2.6 3.5 5.2"/></svg>Allenatori</button>
   <button class="tab" data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Risorse</button>
   <div class="foot"><button class="btn gh sm" id="reset">Ripristina dati demo</button><button class="btn gh sm" id="out">Esci</button></div>
  </aside>
@@ -262,6 +285,7 @@ body.dragging{cursor:grabbing}
   </section>
 
   <section class="view" id="v-stat">
+   <div class="subnav"><button class="on">Panoramica</button><button data-sub="coach">Allenatori</button></div>
    <div class="head"><div><h1 id="sTitle">Incassi</h1><p class="mute">Calcolati dalle prenotazioni confermate.</p></div></div>
    <div class="sbar"><div class="seg" id="sPer" role="group" aria-label="Periodo"><button data-p="sett">Settimana</button><button data-p="mese" class="on">Mese</button><button data-p="anno">Anno</button></div>
     <div class="snav"><button class="btn gh sm ic" id="sPrev" aria-label="Periodo precedente">←</button><b id="sLbl"></b><button class="btn gh sm ic" id="sNext" aria-label="Periodo successivo">→</button><button class="btn gh sm" id="sNow">Oggi</button></div></div>
@@ -273,6 +297,16 @@ body.dragging{cursor:grabbing}
     <div class="card"><h3>Per categoria</h3><div class="bars" id="cats"></div></div>
     <div class="card"><h3>Orari pieni e vuoti</h3><p class="mute" style="font-size:13px;margin:4px 0 0">Occupazione media dei campi per giorno e ora.</p><div class="heat" id="heat"></div></div>
    </div>
+  </section>
+
+  <section class="view" id="v-coach">
+   <div class="subnav"><button data-sub="stat">Panoramica</button><button class="on">Allenatori</button></div>
+   <div class="head"><div><h1>Allenatori</h1><p class="mute">Lezioni 1to1 per mister: incassi, ore, allievi e riempimento degli slot.</p></div><label class="comp">Compenso mister<input type="number" id="cComp" min="0" step="1" inputmode="numeric">€/ora</label></div>
+   <div class="sbar"><div class="seg" id="cPer" role="group" aria-label="Periodo"><button data-p="sett">Settimana</button><button data-p="mese">Mese</button><button data-p="anno">Anno</button></div>
+    <div class="snav"><button class="btn gh sm ic" id="cPrev" aria-label="Periodo precedente">←</button><b id="cLbl"></b><button class="btn gh sm ic" id="cNext" aria-label="Periodo successivo">→</button><button class="btn gh sm" id="cNow">Oggi</button></div></div>
+   <div class="kpis" id="cK"></div>
+   <div class="cl" id="cList"></div>
+   <div id="cDet"></div>
   </section>
 
   <section class="view" id="v-res">
@@ -321,7 +355,7 @@ const inSlot=(d,h,f)=>DB.filter(y=>y.date===d&&y.hour===h&&y.field===f&&act(y));
 // items possono andare in (d,h,f)? lezioni si sommano fino a CAP, il resto vuole lo slot libero
 const fits=(d,h,f,items)=>{const o=inSlot(d,h,f).filter(y=>!items.includes(y));if(!o.length)return items.length<=CAP||items[0].type!=='lez';return items.every(y=>y.type==='lez')&&o.every(y=>y.type==='lez')&&o.length+items.length<=CAP};
 // demo data
-const KIDS=['Leonardo Pinto','Tommaso Russo','Gabriele Ferri','Riccardo Lepore','Mattia Curci','Edoardo Gatta','Samuele Cela','Andrea Notarangelo','Christian Bianchi','Lorenzo De Luca','Diego Colucci','Alessio Rinaldi'];
+const KIDS=['Leonardo Pinto','Tommaso Russo','Gabriele Ferri','Riccardo Lepore','Mattia Curci','Edoardo Gatta','Samuele Cela','Andrea Notarangelo','Christian Bianchi','Lorenzo De Luca','Diego Colucci','Alessio Rinaldi','Francesco Marino','Simone Greco','Nicolò Ricci','Pietro Conte','Emanuele Lombardi','Daniele Moretti','Gioele Barbieri','Elia Fontana','Giacomo Santoro','Manuel Caruso','Kevin Fiore','Antonio Mancini','Raffaele Longo','Vincenzo Galli','Michele Vitale','Salvatore Testa','Domenico Serra','Cristian Leone'];
 const COACH=['Mister Rinaldi','Mister Colucci','Mister Gatta'];
 const NAMES=['Marco Russo','Anna De Luca','Giuseppe Ferri','Luca Bianchi','Sara Colucci','Antonio Rinaldi','Francesca Lepore','Davide Gatta','Michele Cela','Roberta Pinto','Matteo Curci','Giulia Notarangelo'];
 function seed(){
@@ -340,7 +374,7 @@ function seed(){
  b.push({id:142,name:'Marco Russo',tel:'347 123 4567',type:'campo',date:t2,hour:21,field:2,st:'new',src:'sito'});
  b.push({id:141,name:'Anna De Luca',tel:'339 555 0101',type:'festa',date:t4,hour:16,field:3,st:'new',src:'sito',note:'festa per Sofia, 7 anni · 18 invitati'});
  b.push({id:143,name:'ASD Real Foggia',tel:'349 888 3434',type:'torneo',date:t3,hour:9,field:1,st:'new',src:'WhatsApp',note:'iscrizione squadra ZD Cup'});
- const grp=(d,h,f,list)=>{for(let k=b.length-1;k>=0;k--){const y=b[k];if(y.date===d&&y.hour===h&&y.field===f)b.splice(k,1)}const cc=COACH[(h+f+b.length)%COACH.length];list.forEach(([n,st,i])=>b.push({id:i||id++,name:n,tel:'3'+String(40+id%50)+' '+String(100+id%900)+' '+String(1000+id*37%9000),type:'lez',date:d,hour:h,field:f,st,src:st==='new'?'sito':'telefono',coach:cc}))};
+ const grp=(d,h,f,list,co)=>{for(let k=b.length-1;k>=0;k--){const y=b[k];if(y.date===d&&y.hour===h&&y.field===f)b.splice(k,1)}const cc=co||COACH[(h+f+b.length)%COACH.length];list.forEach(([n,st,i,ex])=>b.push({...(ex||{}),id:i||id++,name:n,tel:'3'+String(40+id%50)+' '+String(100+id%900)+' '+String(1000+id*37%9000),type:'lez',date:d,hour:h,field:f,st,src:st==='new'?'sito':'telefono',coach:cc}))};
  const K=i=>KIDS[i%KIDS.length];
  grp(t0,16,1,[[K(0),'ok'],[K(1),'ok'],[K(2),'ok'],[K(3),'new']]);
  grp(t0,17,1,[[K(4),'ok'],[K(5),'ok'],[K(6),'ok'],[K(7),'ok'],[K(8),'ok']]);
@@ -348,7 +382,12 @@ function seed(){
  b.push({id:140,name:'Giuseppe Ferri',tel:'320 777 1212',type:'lez',date:t1,hour:10,field:1,st:'new',src:'sito',note:'portiere, 12 anni',coach:'Mister Rinaldi'});
  grp(t2,16,2,[[K(11),'ok'],[K(0),'new'],[K(3),'new']]);
  grp(t3,17,1,[[K(2),'ok']]);
- for(let i=-14;i<0;i++){const d=ymd(addD(today,i)),wd=addD(today,i).getDay();if(wd>0&&wd<6)grp(d,17,1,[...Array(2+(i*7+70)%4)].map((_,j)=>[K(j+i+20),'ok']))}
+ // lezioni 1to1 tutto l'anno: ogni mister ha i suoi giorni e il suo gruppo di allievi
+ const WCO=[null,'Mister Rinaldi','Mister Colucci','Mister Rinaldi','Mister Colucci','Mister Gatta','Mister Gatta'],PO={'Mister Rinaldi':0,'Mister Colucci':10,'Mister Gatta':20};
+ for(let i=i0;i<0;i++){const D=addD(today,i),d=ymd(D),wd=D.getDay(),mo=D.getMonth();if(mo===7&&i%3)continue;
+  const mk=(h,f,co,sz)=>grp(d,h,f,[...Array(sz)].map((_,j)=>{const z=((i*7+j*11)%40+40)%40,ki=PO[co]+(z<28?z%7:z%10);return[K(ki),((i*j+j)%13+13)%13===5?'canc':'ok',0,((i+j)%11+11)%11===0?{mv:1}:null]}),co);
+  if(wd>0&&wd<6)mk(17,1,WCO[wd],2+(((i*7+70)%4)+4)%4);
+  if(wd===2||wd===4||wd===6)mk(15,2,wd===6?'Mister Gatta':'Mister Rinaldi',1+(((i*5)%5)+5)%5);}
  b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field&&!(x.type==='lez'&&y.type==='lez'));if(k>=0)b.splice(k,1)}});
  b.forEach(x=>{if(x.type==='lez'&&!x.coach)x.coach=COACH[x.id%COACH.length]});
  normCoach(b);
@@ -356,9 +395,9 @@ function seed(){
 }
 // un solo mister per ora di lezione: tutti gli allievi dello slot prendono il mister del primo
 function normCoach(b){const m={};b.forEach(x=>{if(x.type!=='lez'||!(x.st==='ok'||x.st==='new'))return;const k=x.date+'|'+x.hour+'|'+x.field;if(m[k])x.coach=m[k];else m[k]=x.coach||(x.coach=COACH[0])})}
-let DB;try{DB=JSON.parse(localStorage.getItem('z9db9')||'null')}catch(_){DB=null}
+let DB;try{DB=JSON.parse(localStorage.getItem('z9db10')||'null')}catch(_){DB=null}
 if(!Array.isArray(DB))DB=seed();else normCoach(DB);
-const save=()=>{try{localStorage.setItem('z9db9',JSON.stringify(DB))}catch(_){}};
+const save=()=>{try{localStorage.setItem('z9db10',JSON.stringify(DB))}catch(_){}};
 const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();t.classList.remove('on')};t.append(b)}t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?5000:2200)};
 // login
 const app=$('#app'),login=$('#login');
@@ -374,7 +413,7 @@ $('#reset').onclick=()=>{DB=seed();save();renderAll();toast('Dati demo ripristin
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));
- app.classList.toggle('gv',t.dataset.v==='day');if(t.dataset.v==='stat')renderStats();if(t.dataset.v==='day'&&!t._nojump)renderDay();window.scrollTo(0,0)}));
+ app.classList.toggle('gv',t.dataset.v==='day');app.classList.toggle('st',t.dataset.v==='stat'||t.dataset.v==='coach');if(t.dataset.v==='stat'||t.dataset.v==='coach')renderStats();if(t.dataset.v==='day'&&!t._nojump)renderDay();window.scrollTo(0,0)}));
 // richieste
 let filt='all';
 function renderReq(){
@@ -465,7 +504,7 @@ grid.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e
 }
 // spostamenti + WhatsApp (demo: i messaggi vengono preparati, non inviati)
 function place(its,d,h,f){const snap=its.map(y=>({y,date:y.date,hour:y.hour,field:y.field,coach:y.coach}));const o=inSlot(d,h,f).filter(y=>!its.includes(y));
- its.forEach(y=>{y.date=d;y.hour=h;y.field=f;if(y.type==='lez')y.coach=o.length?o[0].coach:(y.coach||COACH[0])});return snap}
+ its.forEach(y=>{y.mv=1;y.date=d;y.hour=h;y.field=f;if(y.type==='lez')y.coach=o.length?o[0].coach:(y.coach||COACH[0])});return snap}
 function undoPlace(snap){const its=snap.map(s=>s.y),o=snap[0];if(!fits(o.date,o.hour,o.field,its)){toast('Non posso annullare: orario ora occupato');return}snap.forEach(s=>Object.assign(s.y,{date:s.date,hour:s.hour,field:s.field,coach:s.coach}));save();renderReq();renderDay()}
 const TIPO={campo:'partita di calcetto',lez:'lezione 1to1',festa:'festa',torneo:'iscrizione al torneo',scuola:'attività di scuola calcio'};
 const when=(d,h)=>`${fmtD(d)} alle ${hh(h)}`;
@@ -544,7 +583,7 @@ function openDet(x){cur=x;const T=TYPES[x.type];
 det.addEventListener('click',e=>{if(e.target===det){det.classList.remove('on');return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='alt'){det.classList.remove('on');openProp([cur]);return}
  if(a==='rem'){det.classList.remove('on');openRemind([cur]);return}
- if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare';return}DB=DB.filter(y=>y!==cur);toast(`Eliminata #${cur.id}`);const gone=cur;setTimeout(()=>openCancel([gone]),60)}
+ if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare';return}cur.st='canc';toast(`Eliminata #${cur.id}`);const gone=cur;setTimeout(()=>openCancel([gone]),60)}
  else if(a==='ok'){cur.st='ok';toast(`Confermata #${cur.id}`)}
  else if(a==='new'){cur.st='new';toast(`#${cur.id} rimessa da approvare`)}
  det.classList.remove('on');if(a!=='x'){save();renderReq();renderDay()}});
@@ -562,7 +601,7 @@ function openGrp(d,h,f){gk=[d,h,f];const S=inSlot(d,h,f).sort((a,b)=>(a.st==='ne
  det.classList.add('on')}
 $('#detC').addEventListener('change',e=>{if(e.target.id==='gCoach'&&gk){inSlot(...gk).forEach(y=>y.coach=e.target.value);save();renderDay();toast(`${e.target.value} assegnato alle ${hh(gk[1])}`)}});
 $('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[data-a=gall],[data-a=gadd],[data-a=galt],[data-a=grem],[data-a=gdel]');if(!b||!gk)return;e.stopPropagation();
- if(b.dataset.a==='gdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per annullare tutta la lezione';return}const S=inSlot(...gk);DB=DB.filter(q=>!S.includes(q));save();renderReq();renderDay();det.classList.remove('on');toast(`Lezione annullata: ${S.length} allievi tolti`);openCancel(S,true);return}
+ if(b.dataset.a==='gdel'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per annullare tutta la lezione';return}const S=inSlot(...gk);S.forEach(q=>q.st='canc');save();renderReq();renderDay();det.classList.remove('on');toast(`Lezione annullata: ${S.length} allievi tolti`);openCancel(S,true);return}
  if(b.dataset.a==='grem'){det.classList.remove('on');openRemind(inSlot(...gk));return}
  if(b.dataset.ga==='rem'){det.classList.remove('on');openRemind([DB.find(q=>q.id==b.closest('.row').dataset.id)]);return}
  if(b.dataset.a==='galt'){det.classList.remove('on');openProp(inSlot(...gk));return}
@@ -570,7 +609,7 @@ $('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[dat
  if(b.dataset.a==='gadd'){det.classList.remove('on');openNew(gk[0],gk[1],gk[2],'lez');return}
  if(b.dataset.a==='gall'){inSlot(...gk).forEach(y=>y.st='ok');toast('Tutti gli allievi confermati')}
  else{const y=DB.find(q=>q.id==b.closest('.row').dataset.id),a=b.dataset.ga;
-  if(a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicuro?';return}DB=DB.filter(q=>q!==y);toast(`${y.name} tolto dallo slot`);save();renderReq();renderDay();det.classList.remove('on');openCancel([y],false);return}
+  if(a==='del'){if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='Sicuro?';return}y.st='canc';toast(`${y.name} tolto dallo slot`);save();renderReq();renderDay();det.classList.remove('on');openCancel([y],false);return}
   else if(a==='ok'){y.st='ok';toast(`${y.name} confermato`)}else{y.st='new';toast(`${y.name} rimesso da approvare`)}}
  save();renderReq();renderDay();openGrp(...gk)});
 addEventListener('keydown',e=>{if(e.key==='Escape')det.classList.remove('on')});
@@ -584,7 +623,8 @@ function sLabel(a,b){if(sPer==='sett')return a.getMonth()===b.getMonth()?`${a.ge
 const sShift=n=>{const r=sRef;sRef=sPer==='sett'?addD(r,7*n):sPer==='mese'?new Date(r.getFullYear(),r.getMonth()+n,1):new Date(r.getFullYear()+n,0,1);renderStats()};
 const inR=(x,a,b)=>{const s=ymd(a),e=ymd(b);return x.date>=s&&x.date<=e};
 const sum=L=>L.reduce((s,x)=>s+TYPES[x.type].p,0);
-function renderStats(){
+function renderStats(){renderPano();renderCoach()}
+function renderPano(){
  $("#tpop").classList.remove("on");
  const [a,b]=sRange(),tk=ymd(today),lbl=sLabel(a,b),nDays=Math.round((b-a)/864e5)+1;
  $('#sPer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===sPer));
@@ -658,6 +698,60 @@ addEventListener('scroll',()=>{if(tpop.classList.contains('on')&&innerWidth>700)
 $('#sCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(!c)sCat.clear();else{sCat.has(c)?sCat.delete(c):sCat.add(c);if(sCat.size===SC.length)sCat.clear()}renderStats()});
 $('#sPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sPer=b.dataset.p;renderStats()});
 $('#sPrev').onclick=()=>sShift(-1);$('#sNext').onclick=()=>sShift(1);$('#sNow').onclick=()=>{sRef=new Date(today);renderStats()};
+// allenatori: statistiche per mister sullo stesso periodo e categoria di Incassi
+const CCOL={'Mister Rinaldi':'#4f8cff','Mister Colucci':'#2fd08a','Mister Gatta':'#f2b134'};
+const ccol=c=>CCOL[c]||'#9aa3a0';
+let cSel=null,comp=15;try{comp=+localStorage.getItem('z9comp')||15}catch(_){}
+function cStats(c,a,b){const tk=ymd(today),L=DB.filter(x=>x.type==='lez'&&x.coach===c&&inR(x,a,b));
+ const ok=L.filter(x=>x.st==='ok'),nw=L.filter(x=>x.st==='new'),canc=L.filter(x=>x.st==='canc'||x.st==='no'),mv=L.filter(x=>x.mv&&(x.st==='ok'||x.st==='new'));
+ const sl=new Map();ok.forEach(x=>{const k=x.date+'|'+x.hour+'|'+x.field;sl.set(k,(sl.get(k)||0)+1)});
+ const ore=sl.size,cnt={};ok.forEach(x=>cnt[x.name]=(cnt[x.name]||0)+1);const uniq=Object.keys(cnt).length,ric=Object.values(cnt).filter(v=>v>1).length;
+ const inc=ok.filter(x=>x.date<=tk).length*TYPES.lez.p,prev=ok.length*TYPES.lez.p,pend=nw.length*TYPES.lez.p;
+ return{c,L,ok,nw,canc,mv,ore,uniq,ric,cnt,inc,prev,pend,fill:ore?ok.length/(ore*CAP):0,avg:ore?ok.length/ore:0,eh:ore?prev/ore:0,marg:prev-ore*comp,full:[...sl.values()].filter(v=>v>=CAP).length}}
+function renderCoach(){
+ if(!$('#cPer'))return;
+ const [a,b]=sRange(),tk=ymd(today),atNow=ymd(a)<=tk&&tk<=ymd(b);
+ $('#cPer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===sPer));$('#cLbl').textContent=sLabel(a,b);$('#cNow').style.visibility=atNow?'hidden':'visible';
+ let pa,pb;{const r=sRef;sRef=sPer==='sett'?addD(r,-7):sPer==='mese'?new Date(r.getFullYear(),r.getMonth()-1,1):new Date(r.getFullYear()-1,0,1);[pa,pb]=sRange();sRef=r}
+ const lim=atNow?ymd(addD(pa,Math.round((today-a)/864e5))):ymd(pb);
+ const S=COACH.map(c=>{const s=cStats(c,a,b),p=cStats(c,pa,pb),pi=p.ok.filter(x=>x.date<=lim).length*TYPES.lez.p;s.dv=pi?Math.round((s.inc-pi)/pi*100):null;return s}).sort((x,y)=>y.prev-x.prev);
+ if(!cSel||!COACH.includes(cSel))cSel=S[0].c;
+ const T=S.reduce((o,s)=>({prev:o.prev+s.prev,ore:o.ore+s.ore,ok:o.ok+s.ok.length,pend:o.pend+s.pend,canc:o.canc+s.canc.length,marg:o.marg+s.marg}),{prev:0,ore:0,ok:0,pend:0,canc:0,marg:0});
+ const allU=new Set(S.flatMap(s=>Object.keys(s.cnt))).size;
+ $('#cK').innerHTML=[['Incassi lezioni',eur(T.prev),T.pend?`+ ${eur(T.pend)} da confermare`:'tutto confermato'],['Ore di lezione',T.ore,`${(T.ore?T.ok/T.ore:0).toFixed(1).replace('.',',')} allievi/ora in media`],['Allievi diversi',allU,`${T.ok} presenze confermate`],['Margine stimato',eur(T.marg),`con mister a ${eur(comp)}/ora`]]
+  .map(([t,v,d])=>`<div class="card kpi"><span class="mute" style="font-size:13px">${t}</span><div class="v">${v}</div><div class="d">${d}</div></div>`).join('');
+ const mx=Math.max(1,...S.map(s=>s.prev+s.pend));
+ $('#cList').innerHTML=S.map((s,i)=>`<button class="card cc${s.c===cSel?' on':''}" data-c="${s.c}" style="--k:${ccol(s.c)}">
+  <div class="ch"><span class="av">${s.c.split(' ')[1][0]}</span><div><b>${s.c}</b><small>${i===0&&s.prev?'🏆 primo per incassi':`#${i+1} per incassi`}</small></div><div class="cv">${eur(s.prev)}<small class="${s.dv!==null&&s.dv<0?'neg':''}">${s.dv===null?'—':(s.dv>=0?'+':'')+s.dv+'%'} incassato vs prima</small></div></div>
+  <div class="mb"><i style="width:${s.prev/mx*100}%"></i><i class="p" style="width:${s.pend/mx*100}%"></i></div>
+  <div class="cg"><span><b>${s.ore}</b>ore</span><span><b>${s.uniq}</b>allievi</span><span><b>${Math.round(s.fill*100)}%</b>riempimento</span><span><b>${eur(s.eh)}</b>per ora</span><span><b>${eur(s.marg)}</b>margine</span><span><b>${s.canc.length}</b>annullate</span></div></button>`).join('');
+ renderCoachDet(S.find(s=>s.c===cSel),a,b);
+}
+function renderCoachDet(s,a,b){const tk=ymd(today),col=ccol(s.c);
+ // andamento
+ let B=[];if(sPer==='anno')B=MM.map((m,i)=>{const x=new Date(a.getFullYear(),i,1),e=new Date(a.getFullYear(),i+1,0);return[m.slice(0,3),s.ok.filter(y=>inR(y,x,e)).length,s.nw.filter(y=>inR(y,x,e)).length,ymd(x)<=tk&&tk<=ymd(e)]});
+ else for(let d=new Date(a);d<=b;d=addD(d,1)){const k=ymd(d);B.push([sPer==='sett'?GG[d.getDay()]+' '+d.getDate():String(d.getDate()),s.ok.filter(y=>y.date===k).length,s.nw.filter(y=>y.date===k).length,k===tk])}
+ const mB=Math.max(1,...B.map(x=>x[1]+x[2]));
+ const hrs=HOURS.map(H=>[H,new Set(s.ok.filter(x=>x.hour===H).map(x=>x.date+x.field)).size]).filter(x=>x[1]),mH=Math.max(1,...hrs.map(x=>x[1]));
+ const wd=[1,2,3,4,5,6,0].map(g=>[GG[g],new Set(s.ok.filter(x=>pd(x.date).getDay()===g).map(x=>x.date+x.hour+x.field)).size]),mW=Math.max(1,...wd.map(x=>x[1]));
+ const top=Object.entries(s.cnt).sort((x,y)=>y[1]-x[1]).slice(0,6);
+ const up=[...new Set(DB.filter(x=>x.type==='lez'&&x.coach===s.c&&(x.st==='ok'||x.st==='new')&&x.date>=tk).map(x=>x.date+'|'+x.hour+'|'+x.field))].sort().slice(0,5);
+ $('#cDet').style.setProperty('--k',col);
+ $('#cDet').innerHTML=`<div class="dh2"><span class="av">${s.c.split(' ')[1][0]}</span><div><h3>${s.c}</h3><span class="mute">${s.ok.length} presenze · ${s.ric} allievi ricorrenti · ${s.full} ore al completo · ${s.mv.length} spostamenti</span></div></div>
+ <div class="cgrid">
+ <div class="card"><h3>Allievi per ${sPer==='anno'?'mese':'giorno'}</h3><div class="trend ${sPer}">${B.map(([l,o,n,now])=>`<div class="tb${now?' now':''}" style="cursor:default"><div class="tv"><i style="--c:${col};height:${o/mB*100}%"></i>${n?`<i class="p" style="--c:${col};height:${n/mB*100}%"></i>`:''}</div><span>${now?(sPer==='anno'?l+' ●':'Oggi'):l}</span></div>`).join('')}</div><p class="mute" style="font-size:12px;margin:6px 0 0">Pieno = allievi confermati · a righe = da confermare</p></div>
+ <div class="card"><h3>Fasce orarie</h3><div class="hb">${hrs.length?hrs.map(([H,v])=>`<div><span>${hh(H)}</span><div class="t"><i style="width:${v/mH*100}%"></i></div><b>${v} h</b></div>`).join(''):'<p class="mute">Nessuna lezione nel periodo.</p>'}</div>
+  <h3 style="margin-top:14px">Giorni</h3><div class="wdb">${wd.map(([g,v])=>`<div><div class="tv"><i style="height:${v/mW*100}%"></i></div><span>${g}</span><b>${v}</b></div>`).join('')}</div></div>
+ <div class="card"><h3>Allievi più presenti</h3>${top.length?`<ol class="tl">${top.map(([n,v])=>`<li><span>${esc(n)}</span><b>${v} ${v===1?'lezione':'lezioni'}</b></li>`).join('')}</ol>`:'<p class="mute">Nessun allievo nel periodo.</p>'}
+  <h3 style="margin-top:14px">Prossime lezioni</h3>${up.length?`<div class="tl2">${up.map(k=>{const [d,h,f]=k.split('|'),S2=inSlot(d,+h,+f),o=S2.filter(y=>y.st==='ok').length,n=S2.length-o;return `<button data-g="${k}"><span>${fmtD(d)} · ${hh(+h)} · C${f}</span><span class="fill" style="--c:${col};width:70px">${'<i class="o"></i>'.repeat(o)}${'<i class="n"></i>'.repeat(n)}${'<i></i>'.repeat(Math.max(0,CAP-S2.length))}</span><b>${S2.length}/${CAP}</b></button>`}).join('')}</div>`:'<p class="mute">Nessuna lezione in programma.</p>'}</div>
+ </div>`;
+}
+$('#cList').addEventListener('click',e=>{const b=e.target.closest('.cc');if(!b)return;cSel=b.dataset.c;renderCoach();if(innerWidth<900)$('#cDet').scrollIntoView({behavior:'smooth',block:'start'})});
+$('#cDet').addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(!b)return;const [d,h,f]=b.dataset.g.split('|');day=pd(d);goTab('day');setTimeout(()=>openGrp(d,+h,+f),50)});
+$('#cPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sPer=b.dataset.p;renderStats()});
+$('#cPrev').onclick=()=>sShift(-1);$('#cNext').onclick=()=>sShift(1);$('#cNow').onclick=()=>{sRef=new Date(today);renderStats()};
+$('#cComp').value=comp;$('#cComp').addEventListener('input',e=>{comp=Math.max(0,+e.target.value||0);try{localStorage.setItem('z9comp',comp)}catch(_){}renderCoach()});
+document.querySelectorAll('[data-sub]').forEach(b=>b.addEventListener('click',()=>goTab(b.dataset.sub)));
 // risorse
 function renderRes(){
  const R=[['Campo 1 · calcio a 6','campo','09–24'],['Campo 2 · calcio a 6','campo','09–24'],['Campo 3 · calcio a 6','campo','09–24'],['Lezione individuale 1to1','lez','09–12, 15–20'],['Festa compleanno','festa','sab e dom'],['Iscrizione torneo','torneo','su evento']];
