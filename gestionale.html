@@ -124,9 +124,6 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .slot.hit{animation:hit 1.2s 2}
 @keyframes hit{50%{box-shadow:0 0 0 6px #ff8a3d88}}
 .req.hit{animation:hit 1.2s 2}
-.pends{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:14px}
-.pends button{min-height:36px;border-radius:99px;border:1px dashed #ffffff66;background:#ffffff08;color:var(--ink);padding:0 12px;font-weight:700;cursor:pointer}
-.pends button:hover{border-color:var(--or2)}
 .legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 /* stats */
@@ -228,7 +225,7 @@ body.dragging{cursor:grabbing}
   <section class="view" id="v-day">
    <div class="head"><div><h1>Griglia della settimana</h1><p class="mute">Trascina una prenotazione per spostarla (sul telefono tienila premuta). Tocca uno spazio libero per aggiungerne una.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
    <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Settimana precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Settimana successiva">→</button><button class="btn gh sm" id="dToday">Questa settimana</button></div>
-   <div class="pends" id="pends"></div>
+   
    <div class="wdays" id="wdays"></div>
    <div class="wk" id="wk"><div class="grid" id="grid"></div></div>
    <div class="legend" id="legend"></div>
@@ -387,14 +384,11 @@ function renderDay(){
   else if(x){const sn=short(x.name);h+=`<button class="slot bk${x.st==='new'?' pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n+(x.st==='new'?' · da approvare':''))}">${mob?`<b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small>`:`<b>${esc(sn.a)}</b><small>${esc(sn.b)}</small>`}</button>`}
   else h+=`<button class="slot" data-d="${d}" data-h="${H}" data-f="${f}" aria-label="Libero, ${fmtD(d)} Campo ${f} ${hh(H)}">+</button>`});h+='</div>'})});
  g.innerHTML=h;
- const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
- $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
  $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span><span class="fill" style="width:60px;display:inline-flex;vertical-align:middle;margin-right:6px"><i class="o" style="--c:var(--c2)"></i><i class="o" style="--c:var(--c2)"></i><i class="n" style="--c:var(--c2)"></i><i></i><i></i></span>1to1: pieno = confermati · righe = da approvare · vuoto = posti liberi (max '+CAP+')</span>'+(mob?'<span>Tieni premuto un riquadro per spostarlo, anche su un altro giorno della striscia</span>':'<span>Trascina per spostare · tocca per nome completo e azioni</span>');
 }
 mobQ.addEventListener?mobQ.addEventListener('change',renderDay):mobQ.addListener(renderDay);
 $('#wdays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=pd(b.dataset.d);renderDay()});
 $('#dPrev').onclick=()=>{day=addD(day,-7);renderDay()};$('#dNext').onclick=()=>{day=addD(day,7);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
-$('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goSlot(DB.find(y=>y.id==b.dataset.id))});
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
  if(s.dataset.g){const [d,h,f]=s.dataset.g.split('|');openGrp(d,+h,+f);return}
  if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
