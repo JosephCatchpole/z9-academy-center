@@ -72,13 +72,22 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 /* griglia */
 .daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .daybar b{font-size:17px;min-width:180px;text-align:center}
-.grid{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:6px}
-.grid .hd{font-weight:800;text-align:center;padding:8px 4px;color:var(--mute);font-size:14px}
-.grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:12px;text-align:right;padding-right:6px}
-.slot{min-height:54px;border-radius:12px;border:1px dashed #ffffff1f;background:#ffffff05;padding:7px 9px;font-size:13px;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
+.wk{scroll-snap-type:x proximity;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#0f110e;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain}
+.grid{display:grid;grid-template-columns:56px repeat(21,76px);gap:3px;padding:0 6px 6px 0;width:max-content}
+.corner,.hr{position:sticky;left:0;z-index:3;background:#0f110e}
+.corner{top:0;z-index:5}.corner.c2{top:38px}
+.dh{scroll-snap-align:start;scroll-margin-left:56px;position:sticky;top:0;z-index:4;background:#0f110e;text-align:center;padding:9px 4px;font-size:14px;color:var(--mute);border-left:2px solid var(--line);height:38px;text-transform:capitalize}
+.dh b{color:var(--ink);font-size:16px}
+.dh.today{color:var(--or2)}.dh.today b{color:var(--or)}
+.fh{position:sticky;top:38px;z-index:4;background:#0f110e;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:3px 0 6px}
+.d1{margin-left:4px}
+.fh.today,.slot.today{box-shadow:inset 0 0 0 1px #ff6b1a33}
+.grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:12px;text-align:right;padding-right:8px}
+.slot{min-height:52px;border-radius:9px;border:1px dashed #ffffff1a;background:#ffffff04;padding:5px 7px;font-size:12px;overflow:hidden;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
 .slot:hover{border-color:var(--or2);background:#ff6b1a10}
 .slot.bk{border:0;color:#fff;cursor:pointer}
-.slot.bk b{display:block;font-size:14px}
+.slot.bk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.2}
+.slot.bk small{font-size:11px}
 .slot.bk small{opacity:.85}
 .slot.bk{background:var(--c)}
 .slot.pend{background:color-mix(in srgb,var(--c) 16%,transparent)!important;border:2px dashed var(--c)!important;color:var(--ink)}
@@ -127,8 +136,11 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
  .tab.on{box-shadow:inset 0 3px 0 var(--or)}
  .tab .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;font-size:10px;min-width:18px;padding:0 5px}
  .mtop{display:flex!important}
- .grid{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:4px}
- .slot{min-height:48px;padding:5px 6px;font-size:11px}.slot.bk b{font-size:12px}
+ .grid{grid-template-columns:46px repeat(21,84px)}
+ .wk{max-height:calc(100vh - 230px);margin-inline:-6px}
+ #v-day .head p,.demo{display:none}
+ .pends{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pends button,.pends span{flex:none}
+ .daybar b{min-width:0;flex:1;white-space:nowrap;font-size:15px}
  .toast{bottom:84px}
 }
 .mtop{display:none;align-items:center;justify-content:space-between;margin-bottom:14px}
@@ -170,10 +182,10 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   </section>
 
   <section class="view" id="v-day">
-   <div class="head"><div><h1>Griglia del giorno</h1><p class="mute">Tocca uno spazio libero per aggiungere una prenotazione presa al telefono.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
-   <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Giorno precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Giorno successivo">→</button><button class="btn gh sm" id="dToday">Oggi</button></div>
+   <div class="head"><div><h1>Griglia della settimana</h1><p class="mute">Tocca uno spazio libero per aggiungere una prenotazione presa al telefono.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
+   <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Settimana precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Settimana successiva">→</button><button class="btn gh sm" id="dToday">Questa settimana</button></div>
    <div class="pends" id="pends"></div>
-   <div class="grid" id="grid"></div>
+   <div class="wk" id="wk"><div class="grid" id="grid"></div></div>
    <div class="legend" id="legend"></div>
   </section>
 
@@ -244,9 +256,9 @@ function seed(){
  b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field);if(k>=0)b.splice(k,1)}});
  return b;
 }
-let DB;try{DB=JSON.parse(localStorage.getItem('z9db4')||'null')}catch(_){DB=null}
+let DB;try{DB=JSON.parse(localStorage.getItem('z9db5')||'null')}catch(_){DB=null}
 if(!Array.isArray(DB))DB=seed();
-const save=()=>{try{localStorage.setItem('z9db4',JSON.stringify(DB))}catch(_){}};
+const save=()=>{try{localStorage.setItem('z9db5',JSON.stringify(DB))}catch(_){}};
 const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
 // login
 const app=$('#app'),login=$('#login');
@@ -262,7 +274,7 @@ $('#reset').onclick=()=>{DB=seed();save();renderAll();toast('Dati demo ripristin
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));
- if(t.dataset.v==='stat')renderStats();window.scrollTo(0,0)}));
+ if(t.dataset.v==='stat')renderStats();if(t.dataset.v==='day'&&!t._nojump)renderDay();window.scrollTo(0,0)}));
 // richieste
 let filt='all';
 function renderReq(){
@@ -287,24 +299,29 @@ $('#reqs').addEventListener('click',e=>{const c=e.target.closest('.req');if(!c)r
 // griglia
 let day=new Date(today);
 const goTab=v=>document.querySelector(`.tab[data-v="${v}"]`).click();
-function goSlot(x){day=pd(x.date);goTab('day');renderDay();const el=document.querySelector(`.slot[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit')}}
+function goSlot(x){day=pd(x.date);goTab('day');const el=document.querySelector(`.slot[data-id="${x.id}"]`);if(el){const wk=$('#wk');requestAnimationFrame(()=>requestAnimationFrame(()=>{wk.scrollLeft=Math.max(0,el.offsetLeft-120)}));el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});el.classList.add('hit')}}
 function goReq(x){filt='all';goTab('req');renderReq();const el=document.querySelector(`.req[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit')}}
+const monday=d=>addD(d,-((d.getDay()+6)%7));
 function renderDay(){
- const d=ymd(day);$('#dLbl').textContent=`${GGL[day.getDay()]} ${day.getDate()} ${MM[day.getMonth()]}`;
- let h='<div></div>'+[1,2,3].map(f=>`<div class="hd">Campo ${f}</div>`).join('');
- HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));
-  h+=x?`<button class="slot bk ${x.st==='new'?'pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(TYPES[x.type].n)}"><b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
-   :`<button class="slot" data-h="${H}" data-f="${f}" aria-label="Libero, Campo ${f} ${hh(H)}">+ libero</button>`})});
+ const m=monday(day),D=[...Array(7)].map((_,i)=>addD(m,i)),e=D[6],tk=ymd(today);
+ $('#dLbl').textContent=m.getMonth()===e.getMonth()?`${m.getDate()} – ${e.getDate()} ${MM[e.getMonth()]}`:`${m.getDate()} ${MM[m.getMonth()].slice(0,3)} – ${e.getDate()} ${MM[e.getMonth()].slice(0,3)}`;
+ let h='<div class="corner"></div>'+D.map(d=>`<div class="dh ${ymd(d)===tk?'today':''}" style="grid-column:span 3">${GG[d.getDay()]} <b>${d.getDate()}</b></div>`).join('');
+ h+='<div class="corner c2"></div>'+D.map(d=>[1,2,3].map(f=>`<div class="fh ${f===1?'d1':''} ${ymd(d)===tk?'today':''}">C${f}</div>`).join('')).join('');
+ HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;D.forEach(dd=>{const d=ymd(dd);[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));const cl=(f===1?' d1':'')+(d===tk?' today':'');
+  h+=x?`<button class="slot bk${x.st==='new'?' pend':''}${cl}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n)}"><b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
+   :`<button class="slot${cl}" data-d="${d}" data-h="${H}" data-f="${f}" aria-label="Libero, ${fmtD(d)} Campo ${f} ${hh(H)}">+</button>`})})});
  $('#grid').innerHTML=h;
  const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
  $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
  $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>';
+ const wk=$('#wk'),tcol=wk.querySelector('.dh.today');
+ if(tcol)requestAnimationFrame(()=>{wk.scrollLeft=Math.max(0,tcol.offsetLeft-60)})
 }
-$('#dPrev').onclick=()=>{day=addD(day,-1);renderDay()};$('#dNext').onclick=()=>{day=addD(day,1);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
+$('#dPrev').onclick=()=>{day=addD(day,-7);renderDay();$('#wk').scrollLeft=0};$('#dNext').onclick=()=>{day=addD(day,7);renderDay();$('#wk').scrollLeft=0};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
 $('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goSlot(DB.find(y=>y.id==b.dataset.id))});
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
  if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
- openNew(ymd(day),+s.dataset.h,+s.dataset.f)});
+ openNew(s.dataset.d,+s.dataset.h,+s.dataset.f)});
 // nuova prenotazione
 const mod=$('#mod'),nf=$('#nf');
 $('#nType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
