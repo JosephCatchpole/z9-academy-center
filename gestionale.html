@@ -40,6 +40,7 @@ label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
 .logo small{font-size:11px;line-height:1.1;color:var(--mute);font-weight:700}
 /* shell */
 .app{display:none;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+@media(min-width:801px){.app.gv{grid-template-columns:72px minmax(0,1fr)}.app.gv aside .logo small,.app.gv .tab{font-size:0;gap:0;justify-content:center}.app.gv .tab .badge{font-size:11px;position:absolute;margin:0 0 22px 26px}.app.gv .tab{position:relative}.app.gv aside .foot{display:none}.app.gv main{max-width:none}}
 .app.on{display:grid}
 aside{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;background:#0b0c0acc}
 aside .logo{margin:0 6px 18px}
@@ -72,22 +73,26 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 /* griglia */
 .daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .daybar b{font-size:17px;min-width:180px;text-align:center}
-.wk{scroll-snap-type:x proximity;overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:#0f110e;max-height:calc(100vh - 230px);overflow-y:auto;overscroll-behavior:contain}
-.grid{display:grid;grid-template-columns:56px repeat(21,76px);gap:3px;padding:0 6px 6px 0;width:max-content}
-.corner,.hr{position:sticky;left:0;z-index:3;background:#0f110e}
-.corner{top:0;z-index:5}.corner.c2{top:38px}
-.dh{scroll-snap-align:start;scroll-margin-left:56px;position:sticky;top:0;z-index:4;background:#0f110e;text-align:center;padding:9px 4px;font-size:14px;color:var(--mute);border-left:2px solid var(--line);height:38px;text-transform:capitalize}
-.dh b{color:var(--ink);font-size:16px}
-.dh.today{color:var(--or2)}.dh.today b{color:var(--or)}
-.fh{position:sticky;top:38px;z-index:4;background:#0f110e;text-align:center;font-size:12px;font-weight:700;color:var(--mute);padding:3px 0 6px}
-.d1{margin-left:4px}
-.fh.today,.slot.today{box-shadow:inset 0 0 0 1px #ff6b1a33}
-.grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:12px;text-align:right;padding-right:8px}
-.slot{min-height:52px;border-radius:9px;border:1px dashed #ffffff1a;background:#ffffff04;padding:5px 7px;font-size:12px;overflow:hidden;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
+.wk{border:1px solid var(--line);border-radius:16px;background:#0f110e;padding:6px}
+.grid{display:grid;gap:4px 10px;align-items:stretch}
+.grid.g7{grid-template-columns:42px repeat(7,minmax(0,1fr))}
+.grid.g1{grid-template-columns:42px minmax(0,1fr)}
+.corner{}
+.dh{text-align:center;padding:6px 2px 2px;font-size:13px;color:var(--mute);border-bottom:2px solid var(--line);text-transform:capitalize;white-space:nowrap}
+.dh b{color:var(--ink);font-size:15px}
+.dh.today{color:var(--or2);border-color:var(--or)}.dh.today b{color:var(--or)}
+.fhs,.day{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px}
+.fh{text-align:center;font-size:11px;font-weight:700;color:var(--mute);padding:2px 0}
+.day.today{background:#ff6b1a0d;border-radius:8px}
+.wdays{display:none}
+.grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:12px;padding-top:10px;text-align:right;padding-right:2px}
+.slot{min-height:42px;border-radius:7px;border:1px dashed #ffffff1a;background:#ffffff04;padding:3px 4px;font-size:12px;overflow:hidden;min-width:0;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
 .slot:hover{border-color:var(--or2);background:#ff6b1a10}
 .slot.bk{border:0;color:#fff;cursor:pointer}
-.slot.bk b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px;line-height:1.2}
-.slot.bk small{font-size:11px}
+.slot.bk b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:1.25}
+.slot.bk small{font-size:10.5px;display:block}
+.g1 .slot{min-height:52px;padding:6px 8px}.g1 .slot.bk b{white-space:normal;font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.g1 .slot.bk small{font-size:11px}
+.g7 .slot:not(.bk){color:transparent}.g7 .slot:not(.bk):hover{color:var(--or2)}
 .slot.bk small{opacity:.85}
 .slot.bk{background:var(--c)}
 .slot.pend{background:color-mix(in srgb,var(--c) 16%,transparent)!important;border:2px dashed var(--c)!important;color:var(--ink)}
@@ -136,8 +141,13 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
  .tab.on{box-shadow:inset 0 3px 0 var(--or)}
  .tab .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;font-size:10px;min-width:18px;padding:0 5px}
  .mtop{display:flex!important}
- .grid{grid-template-columns:46px repeat(21,84px)}
- .wk{max-height:calc(100vh - 230px);margin-inline:-6px}
+ .wk{margin-inline:-6px}
+ .wdays{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:10px}
+ .wdays button{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 0;cursor:pointer;line-height:1.15;display:grid;justify-items:center;min-height:62px}
+ .wdays small{font-size:11px;color:var(--mute);text-transform:capitalize}.wdays b{font-size:17px}
+ .wdays span{font-size:10.5px;color:var(--mute)}.wdays em{font-style:normal;color:var(--or2);font-weight:800}
+ .wdays .today small{color:var(--or2)}
+ .wdays .on{background:var(--or);border-color:var(--or)}.wdays .on small,.wdays .on span,.wdays .on b,.wdays .on em{color:#140800}
  #v-day .head p,.demo{display:none}
  .pends{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.pends button,.pends span{flex:none}
  .daybar b{min-width:0;flex:1;white-space:nowrap;font-size:15px}
@@ -185,6 +195,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
    <div class="head"><div><h1>Griglia della settimana</h1><p class="mute">Tocca uno spazio libero per aggiungere una prenotazione presa al telefono.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
    <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Settimana precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Settimana successiva">→</button><button class="btn gh sm" id="dToday">Questa settimana</button></div>
    <div class="pends" id="pends"></div>
+   <div class="wdays" id="wdays"></div>
    <div class="wk" id="wk"><div class="grid" id="grid"></div></div>
    <div class="legend" id="legend"></div>
   </section>
@@ -274,7 +285,7 @@ $('#reset').onclick=()=>{DB=seed();save();renderAll();toast('Dati demo ripristin
 document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
  document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));
- if(t.dataset.v==='stat')renderStats();if(t.dataset.v==='day'&&!t._nojump)renderDay();window.scrollTo(0,0)}));
+ app.classList.toggle('gv',t.dataset.v==='day');if(t.dataset.v==='stat')renderStats();if(t.dataset.v==='day'&&!t._nojump)renderDay();window.scrollTo(0,0)}));
 // richieste
 let filt='all';
 function renderReq(){
@@ -299,25 +310,32 @@ $('#reqs').addEventListener('click',e=>{const c=e.target.closest('.req');if(!c)r
 // griglia
 let day=new Date(today);
 const goTab=v=>document.querySelector(`.tab[data-v="${v}"]`).click();
-function goSlot(x){day=pd(x.date);goTab('day');const el=document.querySelector(`.slot[data-id="${x.id}"]`);if(el){const wk=$('#wk');requestAnimationFrame(()=>requestAnimationFrame(()=>{wk.scrollLeft=Math.max(0,el.offsetLeft-120)}));el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});el.classList.add('hit')}}
+function goSlot(x){day=pd(x.date);goTab('day');const el=document.querySelector(`.slot[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'});el.classList.add('hit')}}
 function goReq(x){filt='all';goTab('req');renderReq();const el=document.querySelector(`.req[data-id="${x.id}"]`);if(el){el.scrollIntoView({block:'center',behavior:'smooth'});el.classList.add('hit')}}
 const monday=d=>addD(d,-((d.getDay()+6)%7));
+const mobQ=matchMedia('(max-width:800px)');
+const short=n=>{const p=n.trim().split(/\s+/);return p.length>1?{a:p.slice(1).join(' '),b:p[0][0]+'.'}:{a:n,b:''}};
 function renderDay(){
- const m=monday(day),D=[...Array(7)].map((_,i)=>addD(m,i)),e=D[6],tk=ymd(today);
+ const m=monday(day),D=[...Array(7)].map((_,i)=>addD(m,i)),e=D[6],tk=ymd(today),mob=mobQ.matches;
  $('#dLbl').textContent=m.getMonth()===e.getMonth()?`${m.getDate()} – ${e.getDate()} ${MM[e.getMonth()]}`:`${m.getDate()} ${MM[m.getMonth()].slice(0,3)} – ${e.getDate()} ${MM[e.getMonth()].slice(0,3)}`;
- let h='<div class="corner"></div>'+D.map(d=>`<div class="dh ${ymd(d)===tk?'today':''}" style="grid-column:span 3">${GG[d.getDay()]} <b>${d.getDate()}</b></div>`).join('');
- h+='<div class="corner c2"></div>'+D.map(d=>[1,2,3].map(f=>`<div class="fh ${f===1?'d1':''} ${ymd(d)===tk?'today':''}">C${f}</div>`).join('')).join('');
- HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;D.forEach(dd=>{const d=ymd(dd);[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));const cl=(f===1?' d1':'')+(d===tk?' today':'');
-  h+=x?`<button class="slot bk${x.st==='new'?' pend':''}${cl}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n)}"><b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
-   :`<button class="slot${cl}" data-d="${d}" data-h="${H}" data-f="${f}" aria-label="Libero, ${fmtD(d)} Campo ${f} ${hh(H)}">+</button>`})})});
- $('#grid').innerHTML=h;
+ // week strip (phone): pick the day
+ $('#wdays').innerHTML=D.map(d=>{const k=ymd(d),n=DB.filter(x=>x.date===k&&x.st==='ok').length,p=DB.filter(x=>x.date===k&&x.st==='new').length;
+  return `<button data-d="${k}" class="${k===ymd(day)?'on':''} ${k===tk?'today':''}"><small>${GG[d.getDay()]}</small><b>${d.getDate()}</b><span>${n}${p?` <em>+${p}</em>`:''}</span></button>`}).join('');
+ const DD=mob?[day]:D;
+ const g=$('#grid');g.className='grid '+(mob?'g1':'g7');
+ let h='<div class="corner"></div>'+DD.map(d=>`<div class="dh ${ymd(d)===tk?'today':''}">${mob?GGL[d.getDay()]:GG[d.getDay()]} <b>${d.getDate()}</b></div>`).join('');
+ h+='<div class="corner"></div>'+DD.map(d=>`<div class="fhs">${[1,2,3].map(f=>`<div class="fh">${mob?'Campo ':'C'}${f}</div>`).join('')}</div>`).join('');
+ HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;DD.forEach(dd=>{const d=ymd(dd);h+=`<div class="day ${d===tk?'today':''}">`;[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));
+  if(x){const sn=short(x.name);h+=`<button class="slot bk${x.st==='new'?' pend':''}" style="--c:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(x.name+' · '+TYPES[x.type].n+(x.st==='new'?' · da approvare':''))}">${mob?`<b>${esc(x.name)}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small>`:`<b>${esc(sn.a)}</b><small>${esc(sn.b)}</small>`}</button>`}
+  else h+=`<button class="slot" data-d="${d}" data-h="${H}" data-f="${f}" aria-label="Libero, ${fmtD(d)} Campo ${f} ${hh(H)}">+</button>`});h+='</div>'})});
+ g.innerHTML=h;
  const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
  $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
- $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>';
- const wk=$('#wk'),tcol=wk.querySelector('.dh.today');
- if(tcol)requestAnimationFrame(()=>{wk.scrollLeft=Math.max(0,tcol.offsetLeft-60)})
+ $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>'+(mob?'':'<span>Tocca un riquadro per nome completo e azioni</span>');
 }
-$('#dPrev').onclick=()=>{day=addD(day,-7);renderDay();$('#wk').scrollLeft=0};$('#dNext').onclick=()=>{day=addD(day,7);renderDay();$('#wk').scrollLeft=0};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
+mobQ.addEventListener?mobQ.addEventListener('change',renderDay):mobQ.addListener(renderDay);
+$('#wdays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=pd(b.dataset.d);renderDay()});
+$('#dPrev').onclick=()=>{day=addD(day,-7);renderDay()};$('#dNext').onclick=()=>{day=addD(day,7);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
 $('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b)goSlot(DB.find(y=>y.id==b.dataset.id))});
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
  if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
