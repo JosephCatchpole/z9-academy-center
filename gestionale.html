@@ -145,6 +145,18 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .trend{display:flex;gap:3px;align-items:stretch;height:150px;margin-top:10px}
 .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .tb .tv{flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start;background:#ffffff06;border-radius:5px;overflow:hidden}
+.tb{cursor:pointer}.tb .tv{transition:transform .2s,box-shadow .2s}.tb:hover .tv,.tb:focus-visible .tv{transform:translateY(-3px);box-shadow:0 0 0 2px #ffffff30}.tb.sel .tv{box-shadow:0 0 0 2px var(--ink)}.tb.sel span{color:var(--ink);font-weight:800}
+.tpop{position:fixed;z-index:60;width:min(360px,calc(100vw - 24px));background:#151815;border:1px solid #ffffff26;border-radius:20px;padding:16px;box-shadow:0 30px 80px #000c;display:none;transform-origin:var(--ox,50%) 100%}
+.tpop.on{display:grid;gap:12px;animation:pop .28s cubic-bezier(.2,1.3,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6) translateY(20px)}to{opacity:1;transform:none}}
+.tpop h4{font:italic 900 20px/1.1 Archivo;margin:0}.tpop .tot{display:flex;gap:14px;flex-wrap:wrap;align-items:baseline}.tpop .tot b{font:italic 900 28px/1 Archivo}.tpop .tot em{font-style:normal;color:var(--mute);font-size:14px}
+.tpop .rw{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;padding:8px 0;border-top:1px solid #ffffff12}
+.tpop .rw .nm{display:flex;gap:8px;align-items:center;font-weight:800}.tpop .rw .nm i{width:10px;height:10px;border-radius:3px}
+.tpop .rw .am{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}.tpop .rw .am small{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.tpop .rw .mb{grid-column:1/-1;height:8px;border-radius:99px;background:#ffffff10;display:flex;overflow:hidden}.tpop .rw .mb i{display:block;height:100%}
+.tpop .rw .mb i.p{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--c)}
+.tpop .x{position:absolute;right:10px;top:10px;width:36px;height:36px;border-radius:50%;border:1px solid #ffffff26;background:none;color:var(--ink);font-size:18px;cursor:pointer}
+@media(max-width:700px){.tpop{left:8px!important;right:8px;top:auto!important;bottom:84px;width:auto;transform-origin:50% 100%}}
 .tb .tv i{flex:none;border-radius:0;background:var(--c);transition:height .6s}
 .tb .tv i.p,.legend i.p,.bar .t i.p{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1px var(--c)}
 .bar .t.st{display:flex}.bar .t.st i{border-radius:0}.bar .n small{display:block;font-size:11px;color:var(--mute);font-weight:600}
@@ -256,6 +268,7 @@ body.dragging{cursor:grabbing}
    <div class="scat" id="sCat" role="group" aria-label="Categorie"></div>
    <div class="kpis" id="kpis"></div>
    <div class="card" style="margin-bottom:12px"><h3 id="trendT">Andamento</h3><div class="trend" id="trend"></div><div class="legend" id="trendL"></div></div>
+   <div class="tpop" id="tpop" role="dialog" aria-label="Dettaglio periodo"></div>
    <div class="two">
     <div class="card"><h3>Per categoria</h3><div class="bars" id="cats"></div></div>
     <div class="card"><h3>Orari pieni e vuoti</h3><p class="mute" style="font-size:13px;margin:4px 0 0">Occupazione media dei campi per giorno e ora.</p><div class="heat" id="heat"></div></div>
@@ -572,6 +585,7 @@ const sShift=n=>{const r=sRef;sRef=sPer==='sett'?addD(r,7*n):sPer==='mese'?new D
 const inR=(x,a,b)=>{const s=ymd(a),e=ymd(b);return x.date>=s&&x.date<=e};
 const sum=L=>L.reduce((s,x)=>s+TYPES[x.type].p,0);
 function renderStats(){
+ $("#tpop").classList.remove("on");
  const [a,b]=sRange(),tk=ymd(today),lbl=sLabel(a,b),nDays=Math.round((b-a)/864e5)+1;
  $('#sPer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===sPer));
  $('#sLbl').textContent=lbl;$('#sTitle').textContent='Incassi';
@@ -592,13 +606,14 @@ const atNow=ymd(a)<=tk&&tk<=ymd(b);$('#sNow').style.visibility=atNow?'hidden':'v
  const nwP=DB.filter(x=>x.st==='new'&&inR(x,a,b)&&inCat(x)),CK=Object.keys(TYPES).filter(k=>TYPES[k].p>0&&inCat({type:k}));
  const seg=L=>CK.map(k=>[k,sum(L.filter(x=>x.st==='ok'&&x.type===k)),sum(L.filter(x=>x.st==='new'&&x.type===k))]);
  const all=okP.concat(nwP);let B=[];
- if(sPer==='anno')B=MM.map((m,i)=>{const s=new Date(a.getFullYear(),i,1),e=new Date(a.getFullYear(),i+1,0);return[m.slice(0,3),seg(all.filter(x=>inR(x,s,e)))]});
- else{for(let d=new Date(a);d<=b;d=addD(d,1)){const s=ymd(d);B.push([sPer==='sett'?GG[d.getDay()]+' '+d.getDate():String(d.getDate()),seg(all.filter(x=>x.date===s))])}}
+ if(sPer==='anno')B=MM.map((m,i)=>{const s=new Date(a.getFullYear(),i,1),e=new Date(a.getFullYear(),i+1,0);return[m.slice(0,3),seg(all.filter(x=>inR(x,s,e))),s,e]});
+ else{for(let d=new Date(a);d<=b;d=addD(d,1)){const s=ymd(d);B.push([sPer==='sett'?GG[d.getDay()]+' '+d.getDate():String(d.getDate()),seg(all.filter(x=>x.date===s)),new Date(d),new Date(d)])}}
+ const B0=l=>B.find(x=>x[0]===l);
  const tot2=g=>g.reduce((s,[,o,n])=>s+o+n,0),mxB=Math.max(1,...B.map(x=>tot2(x[1])));
  $('#trendT').innerHTML=sPer==='anno'?'Andamento mese per mese':'Andamento giorno per giorno';
  $('#trend').className='trend '+sPer;
  $('#trend').innerHTML=B.map(([l,g])=>{const o=g.reduce((s,x)=>s+x[1],0),n=g.reduce((s,x)=>s+x[2],0);
-  return `<div class="tb" title="${l}: ${eur(o)} confermati${n?` + ${eur(n)} da confermare`:''}"><div class="tv">${g.map(([k,ov])=>ov?`<i style="--c:${TYPES[k].c};height:${ov/mxB*100}%"></i>`:'').join('')}${g.map(([k,,nv])=>nv?`<i class="p" style="--c:${TYPES[k].c};height:${nv/mxB*100}%"></i>`:'').join('')}</div><span>${l}</span></div>`}).join('');
+  return `<div class="tb" tabindex="0" role="button" data-s="${ymd(B0(l)[2])}" data-e="${ymd(B0(l)[3])}" aria-label="${l}: dettaglio"><div class="tv">${g.map(([k,ov])=>ov?`<i style="--c:${TYPES[k].c};height:${ov/mxB*100}%"></i>`:'').join('')}${g.map(([k,,nv])=>nv?`<i class="p" style="--c:${TYPES[k].c};height:${nv/mxB*100}%"></i>`:'').join('')}</div><span>${l}</span></div>`}).join('');
  const pend=sum(nwP);
  $('#trendL').innerHTML=CK.map(k=>`<span><i style="background:${TYPES[k].c}"></i>${SC.find(x=>x[0]===k)[1]}</span>`).join('')+`<span><i class="p" style="--c:var(--mute)"></i>a righe = da confermare${pend?` · <b style="color:var(--ink)">${eur(pend)}</b> potenziali`:''}</span>`;
  const by=CK.map(k=>[TYPES[k],sum(okP.filter(x=>x.type===k)),sum(nwP.filter(x=>x.type===k))]).filter(([,o,n])=>o+n>0).sort((a,b)=>b[1]+b[2]-a[1]-a[2]);
@@ -611,6 +626,35 @@ const atNow=ymd(a)<=tk&&tk<=ymd(b);$('#sNow').style.visibility=atNow?'hidden':'v
  HOURS.forEach(H=>{h+=`<span class="h">${H}</span>`;for(let g=0;g<7;g++){const r=nd[g]?Math.min(1,(cnt[g+'-'+H]||0)/(nd[g]*3)):0;h+=`<i title="${Math.round(r*100)}%" style="background:${r>0?`color-mix(in srgb,var(--or) ${Math.round(15+r*85)}%,#1a1d18)`:'#ffffff0a'}"></i>`}});
  $('#heat').innerHTML=h;
 }
+// riepilogo esploso di una barra (click o tocco)
+const tpop=$('#tpop');document.body.append(tpop);
+function openBar(el){const a=pd(el.dataset.s),b=pd(el.dataset.e),one=el.dataset.s===el.dataset.e;
+ document.querySelectorAll('.tb.sel').forEach(x=>x.classList.remove('sel'));el.classList.add('sel');
+ const L=DB.filter(x=>(x.st==='ok'||x.st==='new')&&inR(x,a,b)&&inCat(x)&&TYPES[x.type].p>0),tk=ymd(today);
+ const ks=Object.keys(TYPES).filter(k=>TYPES[k].p>0&&inCat({type:k}));
+ const rows=ks.map(k=>{const o=L.filter(x=>x.type===k&&x.st==='ok'),n=L.filter(x=>x.type===k&&x.st==='new');return{k,o:sum(o),n:sum(n),co:o.length,cn:n.length}}).filter(r=>r.co+r.cn);
+ const O=rows.reduce((s,r)=>s+r.o,0),N=rows.reduce((s,r)=>s+r.n,0),mx=Math.max(1,...rows.map(r=>r.o+r.n));
+ const tit=one?`${GGL[a.getDay()]} ${a.getDate()} ${MM[a.getMonth()]}`:`${MM[a.getMonth()][0].toUpperCase()+MM[a.getMonth()].slice(1)} ${a.getFullYear()}`;
+ const fut=el.dataset.s>tk?'previsto':el.dataset.e<tk||(one&&el.dataset.s===tk)?'':'in corso';
+ const nm=k=>(SC.find(x=>x[0]===k)||[,TYPES[k].n])[1];
+ tpop.innerHTML=`<button class="x" aria-label="Chiudi">×</button><div><span class="mute" style="font-size:13px">${fut?fut[0].toUpperCase()+fut.slice(1):(one?'Giornata':'Mese')}</span><h4>${tit}</h4></div>
+ <div class="tot"><b>${eur(O)}</b><em>confermati</em>${N?`<b style="font-size:20px;color:var(--mute)">+ ${eur(N)}</b><em>da confermare</em>`:''}</div>
+ ${rows.length?rows.map(r=>`<div class="rw"><div class="nm"><i style="background:${TYPES[r.k].c}"></i>${nm(r.k)}</div><div class="am">${eur(r.o)}${r.n?` <span style="color:var(--mute)">+${eur(r.n)}</span>`:''}<small>${r.co} confermat${r.co===1?'a':'e'}${r.cn?` · ${r.cn} da confermare`:''}</small></div><div class="mb"><i style="background:${TYPES[r.k].c};width:${r.o/mx*100}%"></i><i class="p" style="--c:${TYPES[r.k].c};width:${r.n/mx*100}%"></i></div></div>`).join(''):'<p class="mute">Nessuna prenotazione in questo periodo.</p>'}
+ ${one?`<button class="btn gh" data-gogrid>Vedi nella griglia</button>`:`<button class="btn gh" data-gomonth>Apri il mese</button>`}`;
+ tpop.classList.remove('on');void tpop.offsetWidth;
+ const r=el.getBoundingClientRect(),W=Math.min(360,innerWidth-24);let x=Math.max(12,Math.min(innerWidth-W-12,r.left+r.width/2-W/2));
+ tpop.style.left=x+'px';tpop.style.setProperty('--ox',(r.left+r.width/2-x)+'px');tpop.classList.add('on');
+ const h=tpop.offsetHeight;let y=r.top-h-10;if(y<12)y=Math.min(innerHeight-h-12,r.bottom+10);tpop.style.top=Math.max(12,y)+'px'}
+const closeBar=()=>{tpop.classList.remove('on');document.querySelectorAll('.tb.sel').forEach(x=>x.classList.remove('sel'))};
+$('#trend').addEventListener('click',e=>{const t=e.target.closest('.tb');if(!t)return;e.stopPropagation();if(t.classList.contains('sel')&&tpop.classList.contains('on')){closeBar();return}openBar(t)});
+$('#trend').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.closest('.tb')){e.preventDefault();openBar(e.target.closest('.tb'))}});
+tpop.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('.x'))closeBar();
+ const s=document.querySelector('.tb.sel');if(!s)return;
+ if(e.target.closest('[data-gogrid]')){closeBar();day=pd(s.dataset.s);goTab('day')}
+ if(e.target.closest('[data-gomonth]')){closeBar();sPer='mese';sRef=pd(s.dataset.s);renderStats()}});
+addEventListener('click',()=>{if(tpop.classList.contains('on'))closeBar()});
+addEventListener('keydown',e=>{if(e.key==='Escape')closeBar()});
+addEventListener('scroll',()=>{if(tpop.classList.contains('on')&&innerWidth>700)closeBar()},{passive:true});
 $('#sCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(!c)sCat.clear();else{sCat.has(c)?sCat.delete(c):sCat.add(c);if(sCat.size===SC.length)sCat.clear()}renderStats()});
 $('#sPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sPer=b.dataset.p;renderStats()});
 $('#sPrev').onclick=()=>sShift(-1);$('#sNext').onclick=()=>sShift(1);$('#sNow').onclick=()=>{sRef=new Date(today);renderStats()};
