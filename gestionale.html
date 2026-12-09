@@ -130,6 +130,16 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .mod.on{display:grid;animation:vin .2s both}
 .mod .card{width:min(100%,420px);display:grid;gap:12px;box-shadow:0 30px 80px #000}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.slot.bk{cursor:grab;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.slot.drag-src{opacity:.35}
+.slot.drop-ok{background:#2f9e4f40!important;border:2px solid #6fd38e!important;color:#fff!important}
+.slot.drop-no{background:#ff4d4d30!important;border:2px solid #ff8f8f!important}
+.wdays button.drop-ok{outline:3px solid #6fd38e}
+.ghost{position:fixed;z-index:80;pointer-events:none;border-radius:9px;padding:6px 9px;color:#fff;font-size:12px;font-weight:800;box-shadow:0 12px 30px #000c;transform:translate(-50%,-60%) rotate(-3deg);white-space:nowrap}
+.ghost small{display:block;font-weight:600;opacity:.9}
+body.dragging{cursor:grabbing}
+.toast button{margin-left:12px;background:#111;color:#fff;border:0;border-radius:99px;padding:4px 12px;font-weight:800;cursor:pointer}
+.toast.act{pointer-events:auto}
 .toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#111;font-weight:800;padding:12px 18px;border-radius:99px;z-index:70;transition:all .3s;pointer-events:none}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 /* phone */
@@ -192,7 +202,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
   </section>
 
   <section class="view" id="v-day">
-   <div class="head"><div><h1>Griglia della settimana</h1><p class="mute">Tocca uno spazio libero per aggiungere una prenotazione presa al telefono.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
+   <div class="head"><div><h1>Griglia della settimana</h1><p class="mute">Trascina una prenotazione per spostarla (sul telefono tienila premuta). Tocca uno spazio libero per aggiungerne una.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
    <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Settimana precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Settimana successiva">→</button><button class="btn gh sm" id="dToday">Questa settimana</button></div>
    <div class="pends" id="pends"></div>
    <div class="wdays" id="wdays"></div>
@@ -270,7 +280,7 @@ function seed(){
 let DB;try{DB=JSON.parse(localStorage.getItem('z9db5')||'null')}catch(_){DB=null}
 if(!Array.isArray(DB))DB=seed();
 const save=()=>{try{localStorage.setItem('z9db5',JSON.stringify(DB))}catch(_){}};
-const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const toast=(m,undo)=>{const t=$('#toast');t.textContent=m;t.classList.toggle('act',!!undo);if(undo){const b=document.createElement('button');b.textContent='Annulla';b.onclick=()=>{undo();t.classList.remove('on')};t.append(b)}t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),undo?5000:2200)};
 // login
 const app=$('#app'),login=$('#login');
 const enter=()=>{login.style.display='none';app.classList.add('on');renderAll()};
@@ -331,7 +341,7 @@ function renderDay(){
  g.innerHTML=h;
  const P=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
  $('#pends').innerHTML=P.length?'<span class="mute">Da approvare:</span>'+P.map(x=>`<button data-id="${x.id}">${fmtD(x.date)} · ${hh(x.hour)} · C${x.field}</button>`).join(''):'';
- $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>'+(mob?'':'<span>Tocca un riquadro per nome completo e azioni</span>');
+ $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed var(--mute)"></i>Tratteggiato = da approvare</span>'+(mob?'<span>Tieni premuto un riquadro per spostarlo, anche su un altro giorno della striscia</span>':'<span>Trascina per spostare · tocca per nome completo e azioni</span>');
 }
 mobQ.addEventListener?mobQ.addEventListener('change',renderDay):mobQ.addListener(renderDay);
 $('#wdays').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;day=pd(b.dataset.d);renderDay()});
@@ -340,6 +350,38 @@ $('#pends').addEventListener('click',e=>{const b=e.target.closest('button');if(b
 $('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
  if(s.dataset.id){openDet(DB.find(y=>y.id==s.dataset.id));return}
  openNew(s.dataset.d,+s.dataset.h,+s.dataset.f)});
+// drag & drop sulla griglia (mouse e dito: tieni premuto sul telefono)
+{
+const grid=$('#grid'),wd=$('#wdays');
+let dr=null,ghost=null,lp=null,justDragged=false,over=null;
+const busyAt=(d,h,f,self)=>DB.some(y=>y!==self&&y.date===d&&y.hour===h&&y.field===f&&(y.st==='ok'||y.st==='new'));
+const target=(x,y)=>{const el=document.elementFromPoint(x,y);if(!el)return null;
+ const s=el.closest('#grid .slot');if(s)return s.classList.contains('bk')&&s.dataset.id!=dr.x.id?{el:s,ok:false}:(s.dataset.id==dr.x.id?{el:s,ok:false,self:true}:{el:s,ok:!busyAt(s.dataset.d,+s.dataset.h,+s.dataset.f,dr.x),d:s.dataset.d,h:+s.dataset.h,f:+s.dataset.f});
+ const w=el.closest('#wdays button');if(w)return{el:w,ok:!busyAt(w.dataset.d,dr.x.hour,dr.x.field,dr.x),d:w.dataset.d,h:dr.x.hour,f:dr.x.field,day:true};
+ return null};
+const clearOver=()=>{if(over){over.el.classList.remove('drop-ok','drop-no');over=null}};
+function start(src,x,y){const b=DB.find(q=>q.id==src.dataset.id);if(!b)return;dr={x:b,src};src.classList.add('drag-src');document.body.classList.add('dragging');
+ ghost=document.createElement('div');ghost.className='ghost';ghost.style.background=TYPES[b.type].c;ghost.innerHTML=`${esc(b.name)}<small>${TYPES[b.type].n}${b.st==='new'?' · da approvare':''}</small>`;document.body.append(ghost);move(x,y);if(navigator.vibrate)try{navigator.vibrate(15)}catch(_){}}
+function move(x,y){ghost.style.left=x+'px';ghost.style.top=y+'px';const t=target(x,y);clearOver();if(t&&!t.self){over=t;t.el.classList.add(t.ok?'drop-ok':'drop-no')}
+ if(y<70)scrollBy(0,-12);else if(y>innerHeight-90)scrollBy(0,12)}
+function end(){if(!dr)return;const t=over,b=dr.x;clearOver();ghost.remove();ghost=null;dr.src.classList.remove('drag-src');document.body.classList.remove('dragging');dr=null;justDragged=true;setTimeout(()=>justDragged=false,50);
+ if(!t)return;if(!t.ok){toast('Orario già occupato');return}
+ const old={date:b.date,hour:b.hour,field:b.field};b.date=t.d;b.hour=t.h;b.field=t.f;save();if(t.day)day=pd(t.d);renderReq();renderDay();
+ toast(`${b.name.split(' ')[0]} spostato a ${fmtD(b.date)} ${hh(b.hour)}, Campo ${b.field}`,()=>{if(busyAt(old.date,old.hour,old.field,b)){toast('Non posso annullare: orario ora occupato');return}Object.assign(b,old);save();renderReq();renderDay()})}
+// mouse / pen
+grid.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.button!==0)return;const s=e.target.closest('.slot.bk');if(!s)return;const sx=e.clientX,sy=e.clientY;
+ const mv=ev=>{if(!dr){if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>6)start(s,ev.clientX,ev.clientY)}else move(ev.clientX,ev.clientY)};
+ const up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);end()};
+ addEventListener('pointermove',mv);addEventListener('pointerup',up)});
+// touch: long press then drag
+grid.addEventListener('touchstart',e=>{const s=e.target.closest('.slot.bk');if(!s||e.touches.length>1)return;const p=e.touches[0],sx=p.clientX,sy=p.clientY;
+ lp=setTimeout(()=>{lp=null;start(s,sx,sy)},350);
+ const tm=ev=>{const q=ev.touches[0];if(dr){ev.preventDefault();move(q.clientX,q.clientY)}else if(lp&&Math.hypot(q.clientX-sx,q.clientY-sy)>8){clearTimeout(lp);lp=null}};
+ const te=()=>{clearTimeout(lp);lp=null;removeEventListener('touchmove',tm);removeEventListener('touchend',te);removeEventListener('touchcancel',te);end()};
+ addEventListener('touchmove',tm,{passive:false});addEventListener('touchend',te);addEventListener('touchcancel',te)},{passive:true});
+grid.addEventListener('contextmenu',e=>{if(e.target.closest('.slot.bk'))e.preventDefault()});
+grid.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true);
+}
 // nuova prenotazione
 const mod=$('#mod'),nf=$('#nf');
 $('#nType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
