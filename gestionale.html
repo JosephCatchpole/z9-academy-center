@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Area gestore Z9</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,800..900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a reception desk tool, calm and quick, same night palette as the site.
+   IDEA: the centre's daily sheet: requests to approve, the three pitches hour by hour, the month's takings.
+   PICTURE: the day grid of 3 pitches, coloured by booking type, is the working heart.
+   COLOUR and TYPE: night black, Z9 orange for actions, turf green for confirmed, category colours. Archivo.
+   LAYOUT: sidebar on desktop, bottom tabs on phone; one view at a time. */
+:root{color-scheme:dark;--bg:#0b0c0a;--bg2:#131511;--card:#1a1d18;--line:#2b2f28;--ink:#f6f5f0;--mute:#b9bbb2;--or:#ff6b1a;--or2:#ff8a3d;--gr:#2f9e4f;--c1:#f2651a;--c2:#4a90e2;--c3:#c9a227;--c4:#b57bee;--c5:#3fae5f}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(60% 50% at 100% 0%,#ff6b1a14,transparent 60%),var(--bg);color:var(--ink);font:15px/1.5 Archivo,system-ui,sans-serif;min-height:100vh}
+h1,h2,h3{font-family:Archivo;font-style:italic;font-weight:900;font-stretch:88%;line-height:1.05;margin:0}
+h1{font-size:clamp(26px,4vw,36px)}h3{font-size:18px}
+button,input,select{font:inherit;color:inherit}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 16px;border-radius:999px;border:2px solid transparent;font-weight:800;cursor:pointer;background:none;text-decoration:none;transition:transform .15s,background .2s}
+.btn:active{transform:scale(.96)}
+.or{background:var(--or);color:#140800}.gn{background:var(--gr);color:#fff}.gh{border-color:#ffffff33}
+.sm{min-height:36px;padding:0 12px;font-size:14px}
+:focus-visible{outline:3px solid var(--or2);outline-offset:2px}
+.chip{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;background:#ffffff14;color:var(--mute);white-space:nowrap}
+.chip.n{background:#ff6b1a26;color:var(--or2)}.chip.ok{background:#2f9e4f26;color:#6fd38e}.chip.no{background:#ff4d4d1f;color:#ff8f8f}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.mute{color:var(--mute)}
+input,select{background:#0f110e;border:1px solid #3a3f36;border-radius:12px;padding:10px 12px;min-height:44px;width:100%;font-size:16px}
+label{display:grid;gap:5px;font-size:13px;font-weight:600;color:var(--mute)}
+/* login */
+.login{min-height:100vh;display:grid;place-items:center;padding:16px}
+.login form{width:min(100%,360px);display:grid;gap:12px}
+.err{color:#ff7b7b;font-weight:700;font-size:14px;min-height:1.2em;margin:0}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;color:inherit}
+.logo b{font:italic 900 26px/1 Archivo;font-stretch:80%;letter-spacing:-1px}.logo b span{color:var(--or)}
+.logo small{font-size:11px;line-height:1.1;color:var(--mute);font-weight:700}
+/* shell */
+.app{display:none;grid-template-columns:230px minmax(0,1fr);min-height:100vh}
+.app.on{display:grid}
+aside{border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;background:#0b0c0acc}
+aside .logo{margin:0 6px 18px}
+.tab{display:flex;align-items:center;gap:10px;min-height:44px;padding:0 12px;border-radius:12px;border:0;background:none;color:var(--mute);font-weight:700;cursor:pointer;text-align:left;width:100%}
+.tab:hover{background:var(--card);color:var(--ink)}
+.tab.on{background:#ff6b1a22;color:var(--ink);box-shadow:inset 3px 0 0 var(--or)}
+.tab .badge{margin-left:auto;background:var(--or);color:#140800;font-size:12px;font-weight:900;border-radius:99px;padding:0 7px;min-width:22px;text-align:center}
+.tab svg{width:20px;height:20px;flex:none}
+aside .foot{margin-top:auto;display:grid;gap:6px;font-size:13px}
+main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:100%}
+.head{display:flex;flex-wrap:wrap;gap:10px;align-items:end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:4px 0 0}
+.view{display:none;animation:vin .3s both}.view.on{display:block}
+@keyframes vin{from{opacity:0;transform:translateY(10px)}}
+.demo{font-size:12px;color:var(--mute);border:1px dashed #ffffff30;border-radius:10px;padding:6px 10px;margin-bottom:14px}
+/* richieste */
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:14px;padding-bottom:4px}
+.filters button{flex:none;min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--card);color:var(--mute);font-weight:700;cursor:pointer}
+.filters button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.reqs{display:grid;gap:10px}
+.req{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:center;transition:opacity .3s,transform .3s}
+.req .dot{width:12px;height:12px;border-radius:50%}
+.req h3{font-size:17px}
+.req .meta{font-size:14px;color:var(--mute)}
+.req .act{display:flex;gap:6px;align-items:center}
+.req .price{font:italic 900 20px Archivo;white-space:nowrap;margin-right:6px}
+.req.gone{opacity:0;transform:translateX(30px)}
+@media(max-width:640px){.req{grid-template-columns:auto minmax(0,1fr)}.req .act{grid-column:1/-1;justify-content:flex-end}}
+.empty{text-align:center;padding:40px 16px;color:var(--mute)}
+/* griglia */
+.daybar{display:flex;align-items:center;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.daybar b{font-size:17px;min-width:180px;text-align:center}
+.grid{display:grid;grid-template-columns:64px repeat(3,minmax(0,1fr));gap:6px}
+.grid .hd{font-weight:800;text-align:center;padding:8px 4px;color:var(--mute);font-size:14px}
+.grid .hr{font-variant-numeric:tabular-nums;color:var(--mute);font-size:13px;padding-top:12px;text-align:right;padding-right:6px}
+.slot{min-height:54px;border-radius:12px;border:1px dashed #ffffff1f;background:#ffffff05;padding:7px 9px;font-size:13px;cursor:pointer;text-align:left;color:var(--mute);transition:background .2s,border-color .2s}
+.slot:hover{border-color:var(--or2);background:#ff6b1a10}
+.slot.bk{border:0;color:#fff;cursor:pointer}
+.slot.bk b{display:block;font-size:14px}
+.slot.bk small{opacity:.85}
+.slot.pend{outline:2px dashed #fff8;outline-offset:-3px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+/* stats */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:10px;margin-bottom:14px}
+.kpi .v{font:italic 900 30px/1 Archivo;margin:6px 0 2px;white-space:nowrap}
+.kpi .d{font-size:13px;color:#6fd38e}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.bars{display:grid;gap:10px;margin-top:10px}
+.bar{display:grid;grid-template-columns:110px minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:14px;background:#ffffff10;border-radius:99px;overflow:hidden}
+.bar .t i{display:block;height:100%;border-radius:99px;width:0;transition:width .8s cubic-bezier(.2,.7,.2,1)}
+.bar .n{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
+.heat{display:grid;grid-template-columns:40px repeat(7,minmax(0,1fr));gap:3px;margin-top:10px;font-size:12px}
+.heat span{color:var(--mute);text-align:center}
+.heat .h{color:var(--mute);text-align:right;padding-right:4px}
+.heat i{height:20px;border-radius:4px;display:block}
+/* risorse */
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-size:13px;font-weight:600}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+/* modal */
+.mod{position:fixed;inset:0;z-index:50;background:#000b;display:none;place-items:center;padding:16px}
+.mod.on{display:grid;animation:vin .2s both}
+.mod .card{width:min(100%,420px);display:grid;gap:12px;box-shadow:0 30px 80px #000}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,30px);opacity:0;background:var(--ink);color:#111;font-weight:800;padding:12px 18px;border-radius:99px;z-index:70;transition:all .3s;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* phone */
+@media(max-width:800px){
+ .app.on{display:block}
+ aside{position:fixed;inset:auto 0 0 0;height:auto;flex-direction:row;padding:6px 6px calc(6px + env(safe-area-inset-bottom));border-right:0;border-top:1px solid var(--line);z-index:40;background:#0b0c0af5;backdrop-filter:blur(10px);gap:2px}
+ aside .logo,aside .foot{display:none}
+ .tab{flex-direction:column;gap:2px;font-size:11px;padding:6px 2px;min-height:54px;justify-content:center;position:relative}
+ .tab.on{box-shadow:inset 0 3px 0 var(--or)}
+ .tab .badge{position:absolute;top:2px;right:calc(50% - 22px);margin:0;font-size:10px;min-width:18px;padding:0 5px}
+ .mtop{display:flex!important}
+ .grid{grid-template-columns:44px repeat(3,minmax(0,1fr));gap:4px}
+ .slot{min-height:48px;padding:5px 6px;font-size:11px}.slot.bk b{font-size:12px}
+ .toast{bottom:84px}
+}
+.mtop{display:none;align-items:center;justify-content:space-between;margin-bottom:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="login" id="login">
+ <form class="card" id="lf" autocomplete="off">
+  <a class="logo" href="index.html"><b>Z<span>9</span></b><small>Academy<br>Center</small></a>
+  <h1>Area gestore</h1>
+  <label>Utente<input name="u" required autocomplete="username"></label>
+  <label>Password<input name="p" type="password" required autocomplete="current-password"></label>
+  <p class="err" role="alert"></p>
+  <button class="btn or" type="submit">Entra</button>
+  <a class="mute" href="index.html" style="font-size:14px;text-align:center">← Torna al sito</a>
+ </form>
+</section>
+
+<div class="app" id="app">
+ <aside>
+  <a class="logo" href="index.html"><b>Z<span>9</span></b><small>Area<br>gestore</small></a>
+  <button class="tab on" data-v="req"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v12H8l-4 4z"/></svg>Richieste<span class="badge" id="badge">0</span></button>
+  <button class="tab" data-v="day"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M3 9h18M8 2v4M16 2v4"/></svg>Griglia</button>
+  <button class="tab" data-v="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Incassi</button>
+  <button class="tab" data-v="res"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></svg>Risorse</button>
+  <div class="foot"><button class="btn gh sm" id="reset">Ripristina dati demo</button><button class="btn gh sm" id="out">Esci</button></div>
+ </aside>
+
+ <main>
+  <div class="mtop"><a class="logo" href="index.html"><b>Z<span>9</span></b><small>Area<br>gestore</small></a><button class="btn gh sm" id="out2">Esci</button></div>
+  <p class="demo">Demo con dati di esempio: le modifiche restano solo su questo dispositivo.</p>
+
+  <section class="view on" id="v-req">
+   <div class="head"><div><h1>Richieste da confermare</h1><p class="mute">Arrivano dal sito e da WhatsApp. Approvando, l'orario si blocca sulla griglia.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
+   <div class="filters" id="filters"></div>
+   <div class="reqs" id="reqs"></div>
+  </section>
+
+  <section class="view" id="v-day">
+   <div class="head"><div><h1>Griglia del giorno</h1><p class="mute">Tocca uno spazio libero per aggiungere una prenotazione presa al telefono.</p></div><button class="btn or" data-new>+ Nuova prenotazione</button></div>
+   <div class="daybar"><button class="btn gh sm" id="dPrev" aria-label="Giorno precedente">←</button><b id="dLbl"></b><button class="btn gh sm" id="dNext" aria-label="Giorno successivo">→</button><button class="btn gh sm" id="dToday">Oggi</button></div>
+   <div class="grid" id="grid"></div>
+   <div class="legend" id="legend"></div>
+  </section>
+
+  <section class="view" id="v-stat">
+   <div class="head"><div><h1 id="sTitle">Incassi del mese</h1><p class="mute">Calcolati dalle prenotazioni confermate.</p></div></div>
+   <div class="kpis" id="kpis"></div>
+   <div class="two">
+    <div class="card"><h3>Per categoria</h3><div class="bars" id="cats"></div></div>
+    <div class="card"><h3>Orari pieni e vuoti</h3><p class="mute" style="font-size:13px;margin:4px 0 0">Occupazione media dei campi per giorno e ora.</p><div class="heat" id="heat"></div></div>
+   </div>
+  </section>
+
+  <section class="view" id="v-res">
+   <div class="head"><div><h1>Risorse prenotabili</h1><p class="mute">Cosa si può prenotare dal sito, con durata e prezzo.</p></div></div>
+   <div class="card" style="overflow-x:auto"><table><thead><tr><th>Risorsa</th><th>Durata</th><th>Orari</th><th class="n">Prezzo</th><th>Sul sito</th></tr></thead><tbody id="res"></tbody></table></div>
+  </section>
+ </main>
+</div>
+
+<div class="mod" id="mod" role="dialog" aria-modal="true" aria-label="Nuova prenotazione">
+ <form class="card" id="nf">
+  <h3>Nuova prenotazione</h3>
+  <label>Nome cliente<input name="name" required placeholder="Es. Luca Bianchi"></label>
+  <label>Telefono<input name="tel" type="tel" placeholder="Es. 347 000 0000"></label>
+  <label>Tipo<select name="type" id="nType"></select></label>
+  <div class="row"><label>Giorno<input name="date" type="date" required></label><label>Ora<select name="hour" id="nHour"></select></label></div>
+  <label>Campo<select name="field"><option value="1">Campo 1</option><option value="2">Campo 2</option><option value="3">Campo 3</option></select></label>
+  <p class="err" id="nErr"></p>
+  <div class="row"><button class="btn gh" type="button" data-close>Annulla</button><button class="btn or" type="submit">Conferma</button></div>
+ </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TYPES={campo:{n:'Campo calcio a 6',c:'var(--c1)',p:60,d:'1 ora'},lez:{n:'Lezione 1to1',c:'var(--c2)',p:25,d:'1 ora'},festa:{n:'Festa compleanno',c:'var(--c4)',p:250,d:'2 ore'},torneo:{n:'Torneo',c:'var(--c3)',p:150,d:'mezza giornata'},scuola:{n:'Scuola calcio',c:'var(--c5)',p:0,d:'1 ora'}};
+const HOURS=[9,10,11,15,16,17,18,19,20,21,22,23];
+const GG=['dom','lun','mar','mer','gio','ven','sab'],GGL=['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'],MM=['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre'];
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const today=new Date();today.setHours(0,0,0,0);
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const fmtD=s=>{const d=pd(s);return `${GG[d.getDay()]} ${d.getDate()} ${MM[d.getMonth()].slice(0,3)}`};
+const eur=n=>'€ '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const hh=h=>String(h).padStart(2,'0')+':00';
+// demo data
+const NAMES=['Marco Russo','Anna De Luca','Giuseppe Ferri','Luca Bianchi','Sara Colucci','Antonio Rinaldi','Francesca Lepore','Davide Gatta','Michele Cela','Roberta Pinto','Matteo Curci','Giulia Notarangelo'];
+function seed(){
+ const b=[];let id=120;
+ for(let i=-20;i<7;i++){const d=ymd(addD(today,i));
+  const wd=addD(today,i).getDay();
+  HOURS.forEach(h=>[1,2,3].forEach(f=>{const r=(i*31+h*7+f*13+1000)%17;
+   if(i<0&&(wd===6||wd===0)&&h===16&&f===3){b.push({id:id++,name:NAMES[(id*5)%NAMES.length],tel:'338 '+String(100+id%900)+' '+String(1000+id*37%9000),type:'festa',date:d,hour:h,field:f,st:'ok',src:'sito'});return}
+   if(i<0&&wd===0&&h===9&&f===1){b.push({id:id++,name:'Torneo giovanile',tel:'—',type:'torneo',date:d,hour:h,field:f,st:'ok',src:'centro'});return}
+   if(h>=18&&r<9||h<18&&r<3){const t=h<12&&r%2?'lez':(h>=15&&h<=17&&f===3&&r%3===0?'scuola':'campo');
+    b.push({id:id++,name:NAMES[(id*7)%NAMES.length],tel:'3'+String(40+id%50)+' '+String(100+id%900)+' '+String(1000+id*37%9000),type:t,date:d,hour:h,field:f,st:'ok',src:r%2?'sito':'telefono'})}}))}
+ const t1=ymd(addD(today,1)),t2=ymd(addD(today,2)),t3=ymd(addD(today,3)),t4=ymd(addD(today,4));
+ b.push({id:142,name:'Marco Russo',tel:'347 123 4567',type:'campo',date:t2,hour:21,field:2,st:'new',src:'sito'});
+ b.push({id:141,name:'Anna De Luca',tel:'339 555 0101',type:'festa',date:t4,hour:16,field:3,st:'new',src:'sito',note:'festa per Sofia, 7 anni · 18 invitati'});
+ b.push({id:140,name:'Giuseppe Ferri',tel:'320 777 1212',type:'lez',date:t1,hour:10,field:1,st:'new',src:'sito',note:'portiere, 12 anni'});
+ b.push({id:143,name:'ASD Real Foggia',tel:'349 888 3434',type:'torneo',date:t3,hour:9,field:1,st:'new',src:'WhatsApp',note:'iscrizione squadra ZD Cup'});
+ b.forEach(x=>{if(x.st==='new'){const k=b.findIndex(y=>y!==x&&y.date===x.date&&y.hour===x.hour&&y.field===x.field);if(k>=0)b.splice(k,1)}});
+ return b;
+}
+let DB;try{DB=JSON.parse(localStorage.getItem('z9db')||'null')}catch(_){DB=null}
+if(!Array.isArray(DB))DB=seed();
+const save=()=>{try{localStorage.setItem('z9db',JSON.stringify(DB))}catch(_){}};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+// login
+const app=$('#app'),login=$('#login');
+const enter=()=>{login.style.display='none';app.classList.add('on');renderAll()};
+let ok=false;try{ok=sessionStorage.getItem('z9adm')==='1'}catch(_){}
+setTimeout(()=>{if(ok)enter();else $('#lf').u.focus()},0);
+$('#lf').addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.u.value.trim()==='admin'&&f.p.value==='admin'){try{sessionStorage.setItem('z9adm','1')}catch(_){}enter()}else f.querySelector('.err').textContent='Utente o password errati.'});
+const logout=()=>{try{sessionStorage.removeItem('z9adm')}catch(_){}location.href='index.html'};
+$('#out').onclick=logout;$('#out2').onclick=logout;
+$('#reset').onclick=()=>{DB=seed();save();renderAll();toast('Dati demo ripristinati')};
+// tabs
+document.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+ document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t.dataset.v));
+ if(t.dataset.v==='stat')renderStats();window.scrollTo(0,0)}));
+// richieste
+let filt='all';
+function renderReq(){
+ const pend=DB.filter(x=>x.st==='new').sort((a,b)=>a.date.localeCompare(b.date)||a.hour-b.hour);
+ $('#badge').textContent=pend.length;$('#badge').style.display=pend.length?'':'none';
+ const F=[['all','Tutte'],['campo','Campi'],['lez','1to1'],['festa','Feste'],['torneo','Tornei']];
+ $('#filters').innerHTML=F.map(([k,n])=>`<button data-f="${k}" class="${filt===k?'on':''}">${n} ${k==='all'?pend.length:pend.filter(x=>x.type===k).length}</button>`).join('');
+ const list=pend.filter(x=>filt==='all'||x.type===filt);
+ $('#reqs').innerHTML=list.length?list.map(x=>{const T=TYPES[x.type];return `<div class="card req" data-id="${x.id}"><span class="dot" style="background:${T.c}"></span>
+  <div><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><h3>${esc(x.name)}</h3><span class="chip n">NUOVA</span><span class="chip">#${x.id}</span></div>
+  <div class="meta">${T.n} · Campo ${x.field} · <b style="color:var(--ink)">${fmtD(x.date)} · ${hh(x.hour)}</b></div>
+  <div class="meta">${esc(x.tel)} · dal ${esc(x.src)}${x.note?' · '+esc(x.note):''}</div></div>
+  <div class="act"><span class="price">€ ${T.p}</span><button class="btn gh sm" data-no>Rifiuta</button><button class="btn gn sm" data-ok>Approva</button></div></div>`}).join('')
+  :`<div class="card empty"><h3>Tutto in ordine</h3><p>Nessuna richiesta da confermare.</p></div>`;
+}
+$('#filters').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.f;renderReq()});
+$('#reqs').addEventListener('click',e=>{const c=e.target.closest('.req');if(!c)return;const x=DB.find(y=>y.id==c.dataset.id);
+ if(e.target.closest('[data-ok]')){x.st='ok';toast(`Confermata #${x.id}: ${x.name} avvisato su WhatsApp`)}
+ else if(e.target.closest('[data-no]')){x.st='no';toast(`Rifiutata #${x.id}`)}else return;
+ save();c.classList.add('gone');setTimeout(()=>{renderReq();renderDay()},300)});
+// griglia
+let day=new Date(today);
+function renderDay(){
+ const d=ymd(day);$('#dLbl').textContent=`${GGL[day.getDay()]} ${day.getDate()} ${MM[day.getMonth()]}`;
+ let h='<div></div>'+[1,2,3].map(f=>`<div class="hd">Campo ${f}</div>`).join('');
+ HOURS.forEach(H=>{h+=`<div class="hr">${hh(H)}</div>`;[1,2,3].forEach(f=>{const x=DB.find(y=>y.date===d&&y.hour===H&&y.field===f&&(y.st==='ok'||y.st==='new'));
+  h+=x?`<button class="slot bk ${x.st==='new'?'pend':''}" style="background:${TYPES[x.type].c}" data-id="${x.id}" title="${esc(TYPES[x.type].n)}"><b>${esc(x.name.split(' ')[0])}</b><small>${x.st==='new'?'da approvare':TYPES[x.type].n.split(' ')[0]}</small></button>`
+   :`<button class="slot" data-h="${H}" data-f="${f}" aria-label="Libero, Campo ${f} ${hh(H)}">+ libero</button>`})});
+ $('#grid').innerHTML=h;
+ $('#legend').innerHTML=Object.values(TYPES).map(t=>`<span><i style="background:${t.c}"></i>${t.n}</span>`).join('')+'<span><i style="background:none;outline:2px dashed #fff8"></i>Da approvare</span>';
+}
+$('#dPrev').onclick=()=>{day=addD(day,-1);renderDay()};$('#dNext').onclick=()=>{day=addD(day,1);renderDay()};$('#dToday').onclick=()=>{day=new Date(today);renderDay()};
+$('#grid').addEventListener('click',e=>{const s=e.target.closest('.slot');if(!s)return;
+ if(s.dataset.id){const x=DB.find(y=>y.id==s.dataset.id);toast(`${x.name} · ${TYPES[x.type].n} · ${x.tel}`);return}
+ openNew(ymd(day),+s.dataset.h,+s.dataset.f)});
+// nuova prenotazione
+const mod=$('#mod'),nf=$('#nf');
+$('#nType').innerHTML=Object.entries(TYPES).map(([k,t])=>`<option value="${k}">${t.n}</option>`).join('');
+$('#nHour').innerHTML=HOURS.map(h=>`<option value="${h}">${hh(h)}</option>`).join('');
+function openNew(d,h,f){nf.reset();nf.date.value=d||ymd(today);if(h)nf.hour.value=h;if(f)nf.field.value=f;$('#nErr').textContent='';mod.classList.add('on');setTimeout(()=>nf.name.focus(),50)}
+document.querySelectorAll('[data-new]').forEach(b=>b.onclick=()=>openNew());
+mod.querySelector('[data-close]').onclick=()=>mod.classList.remove('on');
+mod.addEventListener('click',e=>{if(e.target===mod)mod.classList.remove('on')});
+addEventListener('keydown',e=>{if(e.key==='Escape')mod.classList.remove('on')});
+nf.addEventListener('submit',e=>{e.preventDefault();
+ const x={id:Math.max(...DB.map(y=>y.id))+1,name:nf.name.value.trim(),tel:nf.tel.value.trim()||'—',type:nf.type.value,date:nf.date.value,hour:+nf.hour.value,field:+nf.field.value,st:'ok',src:'telefono'};
+ if(DB.some(y=>y.date===x.date&&y.hour===x.hour&&y.field===x.field&&(y.st==='ok'||y.st==='new'))){$('#nErr').textContent='Questo orario è già occupato.';return}
+ DB.push(x);save();mod.classList.remove('on');day=pd(x.date);renderAll();toast(`Prenotazione aggiunta: Campo ${x.field}, ${fmtD(x.date)} ${hh(x.hour)}`)});
+// stats
+function renderStats(){
+ const m=today.getMonth(),y=today.getFullYear();
+ $('#sTitle').textContent=`Incassi di ${MM[m]}`;
+ const okM=DB.filter(x=>x.st==='ok'&&pd(x.date).getMonth()===m&&pd(x.date).getFullYear()===y);
+ const done=okM.filter(x=>pd(x.date)<=today),tot=done.reduce((s,x)=>s+TYPES[x.type].p,0),prev=okM.reduce((s,x)=>s+TYPES[x.type].p,0);
+ const hrs=okM.filter(x=>x.type==='campo').length,cap=HOURS.length*3*new Date(y,m+1,0).getDate();
+ const k=[['Incassato',eur(tot),'fino a oggi'],['Previsto nel mese',eur(prev),'incluse le prenotazioni future'],['Ore di campo vendute',hrs,`${Math.round(hrs/cap*100)}% di occupazione`],['Richieste in attesa',DB.filter(x=>x.st==='new').length,'da approvare']];
+ $('#kpis').innerHTML=k.map(([a,b,c])=>`<div class="card kpi"><span class="mute" style="font-size:13px">${a}</span><div class="v">${b}</div><div class="d">${c}</div></div>`).join('');
+ const by=Object.entries(TYPES).map(([key,t])=>[t,done.filter(x=>x.type===key).reduce((s,x)=>s+t.p,0)]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
+ const mx=Math.max(1,...by.map(([,v])=>v));
+ $('#cats').innerHTML=by.map(([t,v])=>`<div class="bar"><span>${t.n.split(' ')[0]==='Campo'?'Campi':t.n}</span><div class="t"><i style="background:${t.c}" data-w="${v/mx*100}"></i></div><span class="n">${eur(v)}</span></div>`).join('')||'<p class="mute">Nessun incasso ancora.</p>';
+ requestAnimationFrame(()=>document.querySelectorAll('#cats i').forEach(i=>i.style.width=i.dataset.w+'%'));
+ const cnt={},days={};DB.filter(x=>x.st==='ok').forEach(x=>{const g=(pd(x.date).getDay()+6)%7;cnt[g+'-'+x.hour]=(cnt[g+'-'+x.hour]||0)+1;days[x.date]=g});
+ const nd=[0,0,0,0,0,0,0];Object.values(days).forEach(g=>nd[g]++);
+ let h='<span></span>'+['L','M','M','G','V','S','D'].map(d=>`<span>${d}</span>`).join('');
+ HOURS.forEach(H=>{h+=`<span class="h">${H}</span>`;for(let g=0;g<7;g++){const r=nd[g]?(cnt[g+'-'+H]||0)/(nd[g]*3):0;h+=`<i title="${Math.round(r*100)}%" style="background:${r>0?`color-mix(in srgb,var(--or) ${Math.round(15+r*85)}%,#1a1d18)`:'#ffffff0a'}"></i>`}});
+ $('#heat').innerHTML=h;
+}
+// risorse
+function renderRes(){
+ const R=[['Campo 1 · calcio a 6','campo','09–24'],['Campo 2 · calcio a 6','campo','09–24'],['Campo 3 · calcio a 6','campo','09–24'],['Lezione individuale 1to1','lez','09–12, 15–20'],['Festa compleanno','festa','sab e dom'],['Iscrizione torneo','torneo','su evento']];
+ $('#res').innerHTML=R.map(([n,k,o])=>`<tr><td><span class="dot" style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${TYPES[k].c};margin-right:8px"></span>${n}</td><td>${TYPES[k].d}</td><td>${o}</td><td class="n">€ ${TYPES[k].p}</td><td><span class="chip ok">attivo</span></td></tr>`).join('');
+}
+function renderAll(){renderReq();renderDay();renderStats();renderRes()}
+}
+</script>
+</body>
+</html>

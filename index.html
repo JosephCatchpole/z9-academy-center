@@ -228,6 +228,14 @@ footer .in{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-betwe
  body.m .ck{bottom:86px}
  body.m header .nav>.btn{display:none}
 }
+/* area gestore login */
+.adm{position:fixed;inset:0;z-index:60;background:#000c;backdrop-filter:blur(6px);display:none;place-items:center;padding:16px}
+.adm.on{display:grid;animation:fade .25s both}
+.adm form{width:min(100%,360px);gap:12px;box-shadow:0 30px 80px #000}
+.adm .err{color:#ff7b7b;font-size:14px;font-weight:700;min-height:1.2em;margin:0}
+.adm .row2{display:flex;gap:8px}.adm .row2 .btn{flex:1}
+.adm.shake form{animation:shk .35s}
+@keyframes shk{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 /* polish: motion, swipe, lightbox */
 header{transition:background .3s,box-shadow .3s}
 header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
@@ -529,6 +537,17 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
  <div class="tr" id="lbt"></div><div class="cap" id="lbc"></div>
 </div>
 
+<div class="adm" id="adm" role="dialog" aria-modal="true" aria-label="Area gestore">
+ <form id="admF" autocomplete="off">
+  <h3>Area gestore</h3>
+  <p class="note" style="margin:0">Accesso riservato allo staff Z9.</p>
+  <label>Utente<input name="u" autocomplete="username" required></label>
+  <label>Password<input name="p" type="password" autocomplete="current-password" required></label>
+  <p class="err" role="alert"></p>
+  <div class="row2"><button class="btn gh" type="button" data-x>Annulla</button><button class="btn or" type="submit">Entra</button></div>
+ </form>
+</div>
+
 <div class="ck" id="ck" role="dialog" aria-label="Cookie">
  Usiamo solo cookie tecnici necessari al funzionamento del sito. Con il tuo consenso potremmo usare anche cookie di statistica.
  <div><button class="btn or" type="button" data-c="all">Accetta</button><button class="btn gh" type="button" data-c="min">Solo necessari</button></div>
@@ -678,6 +697,23 @@ const par=()=>{tk=false;
 };
 addEventListener('scroll',()=>{if(!tk){tk=true;requestAnimationFrame(par)}},{passive:true});
 if('IntersectionObserver' in window){const tio=new IntersectionObserver(es=>es.forEach(x=>{x.target.classList.toggle('on',x.isIntersecting)}),{threshold:.25});[tw,tl].forEach(e=>tio.observe(e))}else{tw.classList.add('on');tl.classList.add('on')}
+// hidden staff access: tap the Z9 logo 3 times quickly (or hold it 1.5s)
+{
+const adm=$('#adm'),af=$('#admF'),lg=document.querySelector('.logo');
+let taps=0,tt=null,hold=null;
+const open=()=>{adm.classList.add('on');af.reset();af.querySelector('.err').textContent='';setTimeout(()=>af.u.focus(),50)};
+const close=()=>adm.classList.remove('on');
+lg.addEventListener('click',e=>{taps++;clearTimeout(tt);tt=setTimeout(()=>taps=0,700);if(taps>=3){e.preventDefault();taps=0;open()}});
+lg.addEventListener('pointerdown',()=>{hold=setTimeout(open,1500)});
+['pointerup','pointerleave','pointercancel'].forEach(ev=>lg.addEventListener(ev,()=>clearTimeout(hold)));
+lg.addEventListener('contextmenu',e=>e.preventDefault());
+adm.querySelector('[data-x]').addEventListener('click',close);
+adm.addEventListener('click',e=>{if(e.target===adm)close()});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&adm.classList.contains('on'))close()});
+af.addEventListener('submit',e=>{e.preventDefault();
+ if(af.u.value.trim()==='admin'&&af.p.value==='admin'){try{sessionStorage.setItem('z9adm','1')}catch(_){}location.href='gestionale.html'}
+ else{af.querySelector('.err').textContent='Utente o password errati.';adm.classList.remove('shake');void adm.offsetWidth;adm.classList.add('shake')}});
+}
 // cookie banner
 const ck=$('#ck');let seen=null;try{seen=localStorage.getItem('z9ck')}catch(_){}
 if(!seen)ck.classList.add('on');

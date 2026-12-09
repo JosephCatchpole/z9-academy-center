@@ -11,3 +11,7 @@ Le prenotazioni e i moduli inviano un messaggio precompilato su WhatsApp.
 
 ## Da completare
 Vedi [INFO-MANCANTI.md](INFO-MANCANTI.md): prezzi, orari, pacchetti festa, testi privacy e **liberatorie per le foto con minori**.
+
+## Area gestore (demo)
+Tocca 3 volte il logo Z9 (o tienilo premuto 1,5 s) per aprire il login: utente `admin`, password `admin`.
+È una demo con dati di esempio salvati nel browser (`gestionale.html`): il login è solo lato client e **non protegge nulla**. Prima di usarla davvero serve un backend con autenticazione.
