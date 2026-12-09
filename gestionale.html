@@ -140,6 +140,7 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .snav{display:flex;gap:8px;align-items:center}.snav b{min-width:170px;text-align:center;font-size:17px}.snav .ic{min-width:40px;padding:0}
 @media(max-width:700px){.sbar{flex-direction:column;align-items:stretch}.seg{display:grid;grid-template-columns:repeat(3,1fr)}.snav b{flex:1;min-width:0;font-size:15px}}
 .trend{display:flex;}
+.scat{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 14px}.scat button{min-height:36px;border-radius:99px;border:1px solid #ffffff26;background:#ffffff08;color:var(--mute);padding:0 14px;font-weight:800;cursor:pointer;display:inline-flex;gap:7px;align-items:center}.scat button i{width:9px;height:9px;border-radius:50%;display:inline-block}.scat button.on{color:var(--ink);border-color:var(--cc,var(--or));background:color-mix(in srgb,var(--cc,var(--or)) 20%,transparent)}
 @media(max-width:700px){.kpis{grid-template-columns:1fr 1fr}.kpi .v{font-size:22px}.kpi .d{font-size:12px}.trend{height:120px;gap:2px}.trend.sett .tb span{font-size:9px}.trend.anno .tb span{font-size:9px}}
 .trend{display:flex;gap:3px;align-items:stretch;height:150px;margin-top:10px}
 .tb{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -250,6 +251,7 @@ body.dragging{cursor:grabbing}
    <div class="head"><div><h1 id="sTitle">Incassi</h1><p class="mute">Calcolati dalle prenotazioni confermate.</p></div></div>
    <div class="sbar"><div class="seg" id="sPer" role="group" aria-label="Periodo"><button data-p="sett">Settimana</button><button data-p="mese" class="on">Mese</button><button data-p="anno">Anno</button></div>
     <div class="snav"><button class="btn gh sm ic" id="sPrev" aria-label="Periodo precedente">←</button><b id="sLbl"></b><button class="btn gh sm ic" id="sNext" aria-label="Periodo successivo">→</button><button class="btn gh sm" id="sNow">Oggi</button></div></div>
+   <div class="scat" id="sCat" role="group" aria-label="Categorie"></div>
    <div class="kpis" id="kpis"></div>
    <div class="card" style="margin-bottom:12px"><h3 id="trendT">Andamento</h3><div class="trend" id="trend"></div></div>
    <div class="two">
@@ -558,7 +560,9 @@ $('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[dat
  save();renderReq();renderDay();openGrp(...gk)});
 addEventListener('keydown',e=>{if(e.key==='Escape')det.classList.remove('on')});
 // incassi: filtro per settimana, mese o anno
-let sPer='mese',sRef=new Date(today);
+let sPer='mese',sRef=new Date(today);const sCat=new Set();
+const SC=[['campo','Campi'],['lez','Lezioni 1to1'],['festa','Feste'],['torneo','Tornei']];
+const inCat=x=>!sCat.size||sCat.has(x.type);
 function sRange(){const r=sRef;if(sPer==='sett'){const a=monday(r);return[a,addD(a,6)]}if(sPer==='mese')return[new Date(r.getFullYear(),r.getMonth(),1),new Date(r.getFullYear(),r.getMonth()+1,0)];return[new Date(r.getFullYear(),0,1),new Date(r.getFullYear(),11,31)]}
 function sLabel(a,b){if(sPer==='sett')return a.getMonth()===b.getMonth()?`${a.getDate()} – ${b.getDate()} ${MM[b.getMonth()].slice(0,3)} ${b.getFullYear()}`:`${a.getDate()} ${MM[a.getMonth()].slice(0,3)} – ${b.getDate()} ${MM[b.getMonth()].slice(0,3)} ${b.getFullYear()}`;
  if(sPer==='mese')return `${MM[a.getMonth()][0].toUpperCase()+MM[a.getMonth()].slice(1)} ${a.getFullYear()}`;return String(a.getFullYear())}
@@ -570,20 +574,23 @@ function renderStats(){
  $('#sPer').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset.p===sPer));
  $('#sLbl').textContent=lbl;$('#sTitle').textContent='Incassi';
 const atNow=ymd(a)<=tk&&tk<=ymd(b);$('#sNow').style.visibility=atNow?'hidden':'visible';
- const okP=DB.filter(x=>x.st==='ok'&&inR(x,a,b)),done=okP.filter(x=>x.date<=tk),tot=sum(done),prev=sum(okP);
+ $('#sCat').innerHTML=`<button data-c="" class="${sCat.size?'':'on'}">Tutte</button>`+SC.map(([k,n])=>`<button data-c="${k}" style="--cc:${TYPES[k].c}" class="${sCat.has(k)?'on':''}"><i style="background:${TYPES[k].c}"></i>${n}</button>`).join('');
+ const okP=DB.filter(x=>x.st==='ok'&&inR(x,a,b)&&inCat(x)),done=okP.filter(x=>x.date<=tk),tot=sum(done),prev=sum(okP);
  // periodo precedente, stesso tratto fino a oggi (o intero se già passato)
  const save0=sRef;let pa,pb;{const r=sRef;sRef=sPer==='sett'?addD(r,-7):sPer==='mese'?new Date(r.getFullYear(),r.getMonth()-1,1):new Date(r.getFullYear()-1,0,1);[pa,pb]=sRange();sRef=save0}
- const lim=atNow?ymd(addD(pa,Math.round((today-a)/864e5))):ymd(pb),pTot=sum(DB.filter(x=>x.st==='ok'&&inR(x,pa,pb)&&x.date<=lim));
+ const lim=atNow?ymd(addD(pa,Math.round((today-a)/864e5))):ymd(pb),pTot=sum(DB.filter(x=>x.st==='ok'&&inR(x,pa,pb)&&x.date<=lim&&inCat(x)));
  const dv=pTot?Math.round((tot-pTot)/pTot*100):null,dTxt=dv===null?'nessun dato nel periodo precedente':`${dv>=0?'+':''}${dv}% rispetto al periodo precedente`;
- const hrs=okP.filter(x=>x.type==='campo').length,cap=HOURS.length*3*nDays,lz=okP.filter(x=>x.type==='lez').length;
- const k=[['Incassato',eur(tot),atNow?'fino a oggi · '+dTxt:dTxt,dv!==null&&dv<0],['Previsto nel periodo',eur(prev),ymd(b)>=tk?'incluse le prenotazioni future':'periodo concluso'],['Ore di campo vendute',hrs,`${Math.round(hrs/cap*100)}% di occupazione`],['Lezioni 1to1',lz,`${eur(lz*TYPES.lez.p)} · allievi confermati`]];
+ const hrs=okP.filter(x=>x.type==='campo').length,cap=HOURS.length*3*nDays,lz=okP.filter(x=>x.type==='lez').length,showC=inCat({type:'campo'}),showL=inCat({type:'lez'});
+ const k=[['Incassato',eur(tot),atNow?'fino a oggi · '+dTxt:dTxt,dv!==null&&dv<0],['Previsto nel periodo',eur(prev),ymd(b)>=tk?'incluse le prenotazioni future':'periodo concluso'],
+  showC?['Ore di campo vendute',hrs,`${Math.round(hrs/cap*100)}% di occupazione`]:sCat.size===1&&showL?(()=>{const ns=new Set(okP.map(x=>x.date+x.hour+'|'+x.field)).size;return['Riempimento medio 1to1',`${Math.round(lz/Math.max(1,ns*CAP)*100)}%`,`${ns} ore di lezione · max ${CAP} allievi`]})():['Prenotazioni confermate',okP.length,'nel periodo'],
+  showL?['Lezioni 1to1',lz,`${eur(lz*TYPES.lez.p)} · allievi confermati`]:['Valore medio',eur(okP.length?prev/okP.length:0),'per prenotazione']];
  $('#kpis').innerHTML=k.map(([t,v,c,neg])=>`<div class="card kpi"><span class="mute" style="font-size:13px">${t}</span><div class="v">${v}</div><div class="d"${neg?' style="color:#ff8f8f"':''}>${c}</div></div>`).join('');
  // andamento
  let B=[];if(sPer==='anno')B=MM.map((m,i)=>{const s=new Date(a.getFullYear(),i,1),e=new Date(a.getFullYear(),i+1,0);return[m.slice(0,3),sum(okP.filter(x=>inR(x,s,e))),ymd(s)>tk]});
  else{for(let d=new Date(a);d<=b;d=addD(d,1)){const s=ymd(d);B.push([sPer==='sett'?GG[d.getDay()]+' '+d.getDate():String(d.getDate()),sum(okP.filter(x=>x.date===s)),s>tk])}}
  const mxB=Math.max(1,...B.map(x=>x[1]));
  $('#trendT').innerHTML=(sPer==='anno'?'Andamento mese per mese':'Andamento giorno per giorno')+(B.some(x=>x[2])?' <span class="mute" style="font:500 12px Archivo">· a righe = previsto</span>':'');
- $('#trend').className='trend '+sPer;
+ $('#trend').className='trend '+sPer;$('#trend').style.setProperty('--or',sCat.size===1?TYPES[[...sCat][0]].c:'');
  $('#trend').innerHTML=B.map(([l,v,fut])=>`<div class="tb${fut?' fut':''}" title="${l}: ${eur(v)}${fut?' (previsto)':''}"><div class="tv"><i style="height:${v/mxB*100}%"></i></div><span>${l}</span></div>`).join('');
  const by=Object.entries(TYPES).map(([key,t])=>[t,done.filter(x=>x.type===key).reduce((s,x)=>s+t.p,0)]).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]);
  const mx=Math.max(1,...by.map(([,v])=>v));
@@ -595,6 +602,7 @@ const atNow=ymd(a)<=tk&&tk<=ymd(b);$('#sNow').style.visibility=atNow?'hidden':'v
  HOURS.forEach(H=>{h+=`<span class="h">${H}</span>`;for(let g=0;g<7;g++){const r=nd[g]?Math.min(1,(cnt[g+'-'+H]||0)/(nd[g]*3)):0;h+=`<i title="${Math.round(r*100)}%" style="background:${r>0?`color-mix(in srgb,var(--or) ${Math.round(15+r*85)}%,#1a1d18)`:'#ffffff0a'}"></i>`}});
  $('#heat').innerHTML=h;
 }
+$('#sCat').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const c=b.dataset.c;if(!c)sCat.clear();else{sCat.has(c)?sCat.delete(c):sCat.add(c);if(sCat.size===SC.length)sCat.clear()}renderStats()});
 $('#sPer').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sPer=b.dataset.p;renderStats()});
 $('#sPrev').onclick=()=>sShift(-1);$('#sNext').onclick=()=>sShift(1);$('#sNow').onclick=()=>{sRef=new Date(today);renderStats()};
 // risorse
