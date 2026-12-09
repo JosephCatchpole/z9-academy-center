@@ -113,11 +113,13 @@ main{padding:clamp(16px,3vw,32px);padding-bottom:100px;max-width:1200px;width:10
 .gl .acts{display:flex;gap:6px}.gl .acts button{min-width:40px;min-height:40px;border-radius:10px;border:1px solid #ffffff26;background:#ffffff0a;color:var(--ink);font-weight:800;cursor:pointer}
 .gl .acts [data-ga=ok]{border-color:#3ddc8466;color:#6ff0a6}.gl .acts [data-ga=del]{border-color:#ff6b6b66;color:#ff9a9a}.gl .acts [data-ga=del].sure{background:#ff6b6b33}
 .wa-h{display:flex;gap:10px;align-items:center}.wa-h svg{flex:none}
-#waC textarea{width:100%;min-height:118px;border-radius:14px;border:1px solid #25d36655;background:#0f1a14;color:var(--ink);padding:12px;font:inherit;font-size:14px;line-height:1.45;resize:vertical}
+#waC .chk{display:flex;gap:8px;align-items:center;font-weight:700;font-size:14px}#waC .chk input{width:20px;height:20px;accent-color:#25d366}
+.wal{display:grid;gap:8px;max-height:42vh;overflow:auto}.wm .to{font-size:13px;font-weight:800;margin-bottom:4px}.wm.coach textarea{border-color:#4f8cff66;background:#0f1420}
+#waC textarea{width:100%;min-height:92px;border-radius:14px;border:1px solid #25d36655;background:#0f1a14;color:var(--ink);padding:12px;font:inherit;font-size:14px;line-height:1.45;resize:vertical}
 #waC .row{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px}
 #waC .st{font-size:13px;font-weight:700}#waC .st.ok{color:#6fd38e}#waC .st.no{color:#ff8f8f}
 .btn.wa{background:#25d366;color:#08240f}.btn.wa:disabled{opacity:.45;cursor:not-allowed}
-.gl .acts [data-ga=alt]{border-color:#25d36666;color:#6ff0a6}
+.gl .acts [data-ga=rem]{border-color:#25d36666}.gl .acts [data-ga=alt]{border-color:#25d36666;color:#6ff0a6}
 .coachsel{display:flex;gap:8px;align-items:center;font-size:14px}.coachsel select{flex:1;min-height:40px;border-radius:10px;background:#ffffff0a;color:var(--ink);border:1px solid #ffffff26;padding:0 10px;font:inherit;font-weight:700}
 .slot.hit{animation:hit 1.2s 2}
 @keyframes hit{50%{box-shadow:0 0 0 6px #ff8a3d88}}
@@ -150,7 +152,7 @@ td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 /* modal */
 .mod{position:fixed;inset:0;z-index:50;background:#000b;display:none;place-items:center;padding:16px}
 .mod.on{display:grid;animation:vin .2s both}
-.mod .card{width:min(100%,420px);display:grid;gap:12px;box-shadow:0 30px 80px #000}
+.mod .card{width:min(100%,420px);display:grid;gap:12px;max-height:calc(100dvh - 32px);overflow:auto;box-shadow:0 30px 80px #000}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .slot.bk{cursor:grab;touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .slot.drag-src{opacity:.35}
@@ -430,44 +432,56 @@ grid.addEventListener('touchstart',e=>{const s=e.target.closest('.slot.bk');if(!
 grid.addEventListener('contextmenu',e=>{if(e.target.closest('.slot.bk'))e.preventDefault()});
 grid.addEventListener('click',e=>{if(justDragged){e.stopImmediatePropagation();e.preventDefault()}},true);
 }
-// spostamenti + WhatsApp (demo: il messaggio non parte davvero)
+// spostamenti + WhatsApp (demo: i messaggi vengono preparati, non inviati)
 function place(its,d,h,f){const snap=its.map(y=>({y,date:y.date,hour:y.hour,field:y.field,coach:y.coach}));const o=inSlot(d,h,f).filter(y=>!its.includes(y));
  its.forEach(y=>{y.date=d;y.hour=h;y.field=f;if(y.type==='lez')y.coach=o.length?o[0].coach:(y.coach||COACH[0])});return snap}
 function undoPlace(snap){const its=snap.map(s=>s.y),o=snap[0];if(!fits(o.date,o.hour,o.field,its)){toast('Non posso annullare: orario ora occupato');return}snap.forEach(s=>Object.assign(s.y,{date:s.date,hour:s.hour,field:s.field,coach:s.coach}));save();renderReq();renderDay()}
 const TIPO={campo:'partita di calcetto',lez:'lezione 1to1',festa:'festa',torneo:'iscrizione al torneo',scuola:'attività di scuola calcio'};
 const when=(d,h)=>`${fmtD(d)} alle ${hh(h)}`;
-function waMsg(its,old,nw,prop){const x=its[0],hi=its.length===1?`Ciao ${x.name.split(' ')[0]}`:'Ciao',co=x.type==='lez'&&nw.coach?` con ${nw.coach}`:'';
- return prop?`${hi}, siamo Z9 Academy Center. Per la ${TIPO[x.type]} di ${when(old.date,old.hour)} ti proponiamo un orario alternativo: ${when(nw.date,nw.hour)}, Campo ${nw.field}${co}. Ti va bene? Rispondi pure a questo messaggio.`
- :`${hi}, siamo Z9 Academy Center. Ti avvisiamo che la ${TIPO[x.type]} è stata spostata da ${when(old.date,old.hour)} a ${when(nw.date,nw.hour)}, Campo ${nw.field}${co}. Per qualsiasi cosa rispondi pure qui.`}
+const fn=n=>n.split(' ')[0];
+// un messaggio per persona: mode = prop | notify | remind
+function msgFor(y,mode,old,nw){const co=y.type==='lez'&&nw.coach?` con ${nw.coach}`:'',hi=`Ciao ${fn(y.name)}, siamo Z9 Academy Center.`;
+ if(mode==='remind')return `${hi} Ti ricordiamo la ${TIPO[y.type]} di ${when(nw.date,nw.hour)}, Campo ${nw.field}${co}. Ti aspettiamo! Se non puoi venire rispondi pure a questo messaggio.`;
+ if(mode==='prop')return `${hi} Per la ${TIPO[y.type]} di ${when(old.date,old.hour)} ti proponiamo un orario alternativo: ${when(nw.date,nw.hour)}, Campo ${nw.field}${co}. Ti va bene? Rispondi pure a questo messaggio.`;
+ return `${hi} Ti avvisiamo che la ${TIPO[y.type]} è stata spostata da ${when(old.date,old.hour)} a ${when(nw.date,nw.hour)}, Campo ${nw.field}${co}. Per qualsiasi cosa rispondi pure qui.`}
+function coachMsg(its,mode,old,nw){const al=its.map(y=>y.name).join(', '),n=its.length,c=nw.coach||COACH[0];
+ if(mode==='remind')return `Ciao ${c}, promemoria: lezione 1to1 ${when(nw.date,nw.hour)}, Campo ${nw.field}. ${n>1?n+' allievi':'Allievo'}: ${al}.`;
+ if(mode==='prop')return `Ciao ${c}, abbiamo proposto di spostare la lezione 1to1 di ${when(old.date,old.hour)} a ${when(nw.date,nw.hour)}, Campo ${nw.field}. ${n>1?'Allievi':'Allievo'}: ${al}. Ti confermiamo appena rispondono.`;
+ return `Ciao ${c}, la lezione 1to1 di ${when(old.date,old.hour)} è stata spostata a ${when(nw.date,nw.hour)}, Campo ${nw.field}. ${n>1?'Allievi':'Allievo'}: ${al}.`}
 const WAI='<svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#25d366"/><path fill="#fff" d="M12 5.2a6.8 6.8 0 0 0-5.9 10.2L5.2 18.8l3.5-.9A6.8 6.8 0 1 0 12 5.2zm3.9 9.5c-.2.5-1 .9-1.4.9-.4.1-.8.1-2.6-.6-2.2-.9-3.6-3.1-3.7-3.3-.1-.1-.9-1.2-.9-2.3s.6-1.6.8-1.8c.2-.2.4-.3.6-.3h.4c.1 0 .3 0 .5.4l.6 1.5c.1.1.1.3 0 .4l-.3.4-.3.3c-.1.1-.2.3-.1.5.1.2.6 1 1.3 1.6.9.8 1.6 1 1.8 1.1.2.1.4.1.5-.1l.7-.8c.2-.2.3-.2.5-.1l1.5.7c.2.1.4.2.4.3.1.1.1.6-.1 1.1z"/></svg>';
 const wa=$('#wa');let waX=null;
-const who=its=>its.length===1?esc(its[0].name)+' · '+esc(its[0].tel):`${its.length} allievi (${its.map(y=>esc(y.name.split(' ')[0])).join(', ')})`;
-function openProp(its){its=its.filter(Boolean);if(!its.length)return;const x=its[0];waX={its,mode:'prop',old:{date:x.date,hour:x.hour,field:x.field}};
- $('#waC').innerHTML=`<div class="wa-h">${WAI}<div><h3>Proponi orario alternativo</h3><div class="mute" style="font-size:13px">a ${who(its)}</div></div></div>
- <div class="mute" style="font-size:13px">Ora: <b style="color:var(--ink)">${when(x.date,x.hour)} · Campo ${x.field}</b> · ${TYPES[x.type].n}</div>
+const TIT={prop:'Proponi orario alternativo',notify:'Avvisare su WhatsApp?',remind:'Manda reminder'};
+function openWA(mode,its,old){its=its.filter(Boolean);if(!its.length)return;const x=its[0],lez=x.type==='lez';
+ waX={mode,its,old:old||{date:x.date,hour:x.hour,field:x.field},coachOn:lez};
+ const sub=its.length>1?`Messaggi singoli a ${its.length} allievi`:`a ${esc(x.name)} · ${esc(x.tel)}`;
+ $('#waC').innerHTML=`<div class="wa-h">${WAI}<div><h3>${TIT[mode]}</h3><div class="mute" style="font-size:13px">${sub}</div></div></div>
+ ${mode==='prop'?`<div class="mute" style="font-size:13px">Ora: <b style="color:var(--ink)">${when(x.date,x.hour)} · Campo ${x.field}</b> · ${TYPES[x.type].n}</div>
  <div class="row"><label>Giorno<input type="date" id="waD" value="${x.date}"></label><label>Ora<select id="waH">${HOURS.map(h=>`<option value="${h}" ${h===x.hour?'selected':''}>${hh(h)}</option>`).join('')}</select></label><label>Campo<select id="waF">${[1,2,3].map(f=>`<option value="${f}" ${f===x.field?'selected':''}>${f}</option>`).join('')}</select></label></div>
- <div class="st" id="waS"></div>
- <label>Messaggio WhatsApp<textarea id="waT"></textarea></label>
- <div class="mute" style="font-size:12px">Demo: il messaggio viene preparato ma non inviato davvero.</div>
- <div style="display:grid;gap:8px"><button class="btn wa" id="waOk">OK, sposta e invia proposta</button><button class="btn gh" data-wx>Annulla</button></div>`;
+ <div class="st" id="waS"></div>`:''}
+ ${lez?`<label class="chk"><input type="checkbox" id="waCo" checked> Avvisa anche il mister</label>`:''}
+ <div class="wal" id="waL"></div>
+ <div class="mute" style="font-size:12px">Demo: i messaggi vengono preparati ma non inviati davvero.</div>
+ <div style="display:grid;gap:8px"><button class="btn wa" id="waOk"></button><button class="btn gh" data-wx>${mode==='notify'?'Non avvisare':'Annulla'}</button></div>`;
  wa.classList.add('on');waUpd()}
-function waUpd(){if(!waX||waX.mode!=='prop')return;const d=$('#waD').value,h=+$('#waH').value,f=+$('#waF').value,same=d===waX.old.date&&h===waX.old.hour&&f===waX.old.field;
- const ok=!!d&&!same&&fits(d,h,f,waX.its),o=d?inSlot(d,h,f).filter(y=>!waX.its.includes(y)):[],S=$('#waS');
+const openProp=its=>openWA('prop',its),openNotify=(its,old)=>openWA('notify',its,old),openRemind=its=>openWA('remind',its);
+function waTarget(){if(waX.mode!=='prop'){const x=waX.its[0];return{date:x.date,hour:x.hour,field:x.field,coach:x.coach,ok:true}}
+ const d=$('#waD').value,h=+$('#waH').value,f=+$('#waF').value,same=d===waX.old.date&&h===waX.old.hour&&f===waX.old.field,o=d?inSlot(d,h,f).filter(y=>!waX.its.includes(y)):[];
+ const ok=!!d&&!same&&fits(d,h,f,waX.its),S=$('#waS');
  S.className='st '+(ok?'ok':'no');S.textContent=!d?'Scegli un giorno':same?'Scegli un orario diverso da quello attuale':ok?(o.length?`Libero: si unisce a ${o.length} allievi 1to1 (${o[0].coach})`:'Libero'):(o.length&&o.every(y=>y.type==='lez')?`Posti insufficienti: ${o.length}/${CAP} occupati`:'Occupato');
- $('#waOk').disabled=!ok;const co=waX.its[0].type==='lez'?(o.length?o[0].coach:waX.its[0].coach):'';
- if(d)$('#waT').value=waMsg(waX.its,waX.old,{date:d,hour:h,field:f,coach:co},true)}
-function openNotify(its,old){const x=its[0];waX={its,mode:'notify',old};
- $('#waC').innerHTML=`<div class="wa-h">${WAI}<div><h3>Avvisare su WhatsApp?</h3><div class="mute" style="font-size:13px">a ${who(its)}</div></div></div>
- <label>Messaggio<textarea id="waT">${esc(waMsg(its,old,{date:x.date,hour:x.hour,field:x.field,coach:x.coach},false))}</textarea></label>
- <div class="mute" style="font-size:12px">Demo: il messaggio viene preparato ma non inviato davvero.</div>
- <div style="display:grid;gap:8px"><button class="btn wa" id="waOk">Avvisa su WhatsApp</button><button class="btn gh" data-wx>Non avvisare</button></div>`;
- wa.classList.add('on')}
-wa.addEventListener('input',e=>{if(e.target.id!=='waT')waUpd()});
+ return{date:d||waX.old.date,hour:h,field:f,coach:waX.its[0].type==='lez'?(o.length?o[0].coach:waX.its[0].coach):'',ok}}
+function waUpd(){if(!waX)return;const nw=waTarget(),co=waX.coachOn&&$('#waCo')&&$('#waCo').checked;
+ const L=waX.its.map(y=>`<div class="wm"><div class="to">${esc(y.name)} <span class="mute">· ${esc(y.tel)}</span></div><textarea>${esc(msgFor(y,waX.mode,waX.old,nw))}</textarea></div>`);
+ if(co)L.push(`<div class="wm coach"><div class="to">${esc(nw.coach||COACH[0])} <span class="mute">· mister</span></div><textarea>${esc(coachMsg(waX.its,waX.mode,waX.old,nw))}</textarea></div>`);
+ $('#waL').innerHTML=L.join('');const k=L.length,many=waX.its.length>1;
+ const lab={prop:many?`OK, sposta e avvisa tutti (${k} messaggi)`:`OK, sposta e invia proposta${k>1?` (${k} messaggi)`:''}`,notify:many?`Avvisa tutti via WhatsApp (${k} messaggi)`:`Avvisa su WhatsApp${k>1?` (${k} messaggi)`:''}`,remind:many?`Manda reminder a tutti (${k} messaggi)`:`Manda reminder${k>1?` (${k} messaggi)`:''}`}[waX.mode];
+ const b=$('#waOk');b.textContent=lab;b.disabled=!nw.ok;waX.k=k}
+wa.addEventListener('input',e=>{if(e.target.tagName!=='TEXTAREA')waUpd()});
+wa.addEventListener('change',e=>{if(e.target.id==='waCo')waUpd()});
 wa.addEventListener('click',e=>{if(e.target===wa||e.target.closest('[data-wx]')){wa.classList.remove('on');waX=null;return}
- if(!e.target.closest('#waOk')||!waX)return;const n=waX.its.length,dest=n>1?n+' allievi':waX.its[0].name.split(' ')[0];
- if(waX.mode==='prop'){const d=$('#waD').value,h=+$('#waH').value,f=+$('#waF').value;if(!fits(d,h,f,waX.its))return;const snap=place(waX.its,d,h,f);waX.its.forEach(y=>{if(y.st==='new')y.prop=true});
-  save();day=pd(d);renderReq();renderDay();toast(`Proposta WhatsApp per ${dest} pronta (demo) · spostata in griglia`,()=>{undoPlace(snap);waX&&0;snap.forEach(s=>delete s.y.prop);save();renderReq()})}
- else toast(`Avviso WhatsApp per ${dest} pronto (demo, non inviato)`);
+ if(!e.target.closest('#waOk')||!waX)return;const k=waX.k,dest=k>1?`${k} messaggi WhatsApp pronti`:`Messaggio WhatsApp per ${fn(waX.its[0].name)} pronto`;
+ if(waX.mode==='prop'){const nw=waTarget();if(!nw.ok)return;const snap=place(waX.its,nw.date,nw.hour,nw.field);waX.its.forEach(y=>{if(y.st==='new')y.prop=true});
+  save();day=pd(nw.date);renderReq();renderDay();toast(`${dest} (demo, non inviati) · spostato in griglia`,()=>{undoPlace(snap);snap.forEach(s=>delete s.y.prop);save();renderReq()})}
+ else{if(waX.mode==='remind')waX.its.forEach(y=>y.rem=1);save();toast(`${dest} (demo, non inviati)`)}
  wa.classList.remove('on');waX=null});
 addEventListener('keydown',e=>{if(e.key==='Escape')wa.classList.remove('on')});
 // nuova prenotazione
@@ -491,11 +505,12 @@ function openDet(x){cur=x;const T=TYPES[x.type];
  <h3 style="font-size:22px">${esc(x.name)}</h3>
  <div class="mute"><span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${T.c};margin-right:6px"></span>${T.n} · Campo ${x.field}<br><b style="color:var(--ink)">${fmtD(x.date)} · ${hh(x.hour)}</b> · € ${T.p}<br>${esc(x.tel)} · dal ${esc(x.src)}${x.note?'<br>'+esc(x.note):''}</div>
  <div style="display:grid;gap:8px;margin-top:6px">${x.st==='new'?'<button class="btn gn" data-a="ok">Approva</button>':'<button class="btn gh" data-a="new">Rimetti da approvare</button>'}
- <button class="btn wa" data-a="alt">Proponi orario alternativo (WhatsApp)</button>
+ <button class="btn wa" data-a="rem">Manda reminder (WhatsApp)</button><button class="btn gh" data-a="alt" style="border-color:#25d36666;color:#6ff0a6">Proponi orario alternativo (WhatsApp)</button>
  <button class="btn gh" data-a="del" style="border-color:#ff6b6b66;color:#ff9a9a">Elimina dalla griglia</button><button class="btn gh" data-a="x">Chiudi</button></div>`;
  det.classList.add('on')}
 det.addEventListener('click',e=>{if(e.target===det){det.classList.remove('on');return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='alt'){det.classList.remove('on');openProp([cur]);return}
+ if(a==='rem'){det.classList.remove('on');openRemind([cur]);return}
  if(a==='del'){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tocca di nuovo per eliminare';return}DB=DB.filter(y=>y!==cur);toast(`Eliminata #${cur.id}`)}
  else if(a==='ok'){cur.st='ok';toast(`Confermata #${cur.id}`)}
  else if(a==='new'){cur.st='new';toast(`#${cur.id} rimessa da approvare`)}
@@ -509,11 +524,13 @@ function openGrp(d,h,f){gk=[d,h,f];const S=inSlot(d,h,f).sort((a,b)=>(a.st==='ne
  <label class="coachsel"><span class="mute">Mister dell'ora</span><select id="gCoach">${COACH.map(c=>`<option ${c===S[0].coach?'selected':''}>${c}</option>`).join('')}</select></label>
  <div class="fill" style="--c:${TYPES.lez.c};height:10px">${'<i class="o"></i>'.repeat(o)}${'<i class="n"></i>'.repeat(n)}${'<i></i>'.repeat(fr)}</div>
  <div class="gl">${S.map(y=>`<div class="row ${y.st==='new'?'n':''}" data-id="${y.id}"><div><b>${esc(y.name)}</b><div class="mute">${y.st==='new'?'<span style="color:var(--c2);font-weight:700">da approvare</span>':'confermato'}${y.note?' · '+esc(y.note):''}<br>${esc(y.tel)}</div></div>
-  <div class="acts"><button data-ga="alt" title="Proponi altro orario via WhatsApp" aria-label="Proponi altro orario">🕑</button>${y.st==='new'?'<button data-ga="ok" title="Approva" aria-label="Approva">✓</button>':'<button data-ga="new" title="Rimetti da approvare" aria-label="Rimetti da approvare">↺</button>'}<button data-ga="del" title="Elimina" aria-label="Elimina">✕</button></div></div>`).join('')}</div>
- <div style="display:grid;gap:8px;margin-top:6px">${n?'<button class="btn gn" data-a="gall">Approva tutti</button>':''}${fr?'<button class="btn gh" data-a="gadd">+ Aggiungi allievo</button>':''}<button class="btn wa" data-a="galt">Proponi altro orario al gruppo (WhatsApp)</button><button class="btn gh" data-a="x">Chiudi</button></div>`;
+  <div class="acts"><button data-ga="rem" title="Manda reminder via WhatsApp" aria-label="Manda reminder">🔔</button><button data-ga="alt" title="Proponi altro orario via WhatsApp" aria-label="Proponi altro orario">🕑</button>${y.st==='new'?'<button data-ga="ok" title="Approva" aria-label="Approva">✓</button>':'<button data-ga="new" title="Rimetti da approvare" aria-label="Rimetti da approvare">↺</button>'}<button data-ga="del" title="Elimina" aria-label="Elimina">✕</button></div></div>`).join('')}</div>
+ <div style="display:grid;gap:8px;margin-top:6px">${n?'<button class="btn gn" data-a="gall">Approva tutti</button>':''}${fr?'<button class="btn gh" data-a="gadd">+ Aggiungi allievo</button>':''}<button class="btn wa" data-a="grem">Manda reminder a tutti (WhatsApp)</button><button class="btn gh" data-a="galt" style="border-color:#25d36666;color:#6ff0a6">Sposta e avvisa tutti (WhatsApp)</button><button class="btn gh" data-a="x">Chiudi</button></div>`;
  det.classList.add('on')}
 $('#detC').addEventListener('change',e=>{if(e.target.id==='gCoach'&&gk){inSlot(...gk).forEach(y=>y.coach=e.target.value);save();renderDay();toast(`${e.target.value} assegnato alle ${hh(gk[1])}`)}});
-$('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[data-a=gall],[data-a=gadd],[data-a=galt]');if(!b||!gk)return;e.stopPropagation();
+$('#detC').addEventListener('click',e=>{const b=e.target.closest('[data-ga],[data-a=gall],[data-a=gadd],[data-a=galt],[data-a=grem]');if(!b||!gk)return;e.stopPropagation();
+ if(b.dataset.a==='grem'){det.classList.remove('on');openRemind(inSlot(...gk));return}
+ if(b.dataset.ga==='rem'){det.classList.remove('on');openRemind([DB.find(q=>q.id==b.closest('.row').dataset.id)]);return}
  if(b.dataset.a==='galt'){det.classList.remove('on');openProp(inSlot(...gk));return}
  if(b.dataset.ga==='alt'){det.classList.remove('on');openProp([DB.find(q=>q.id==b.closest('.row').dataset.id)]);return}
  if(b.dataset.a==='gadd'){det.classList.remove('on');openNew(gk[0],gk[1],gk[2],'lez');return}
