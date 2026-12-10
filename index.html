@@ -462,48 +462,10 @@ header.sc{background:#0b0c0af7;box-shadow:0 8px 30px #0008}
      <div class="slot p"><b>Pomeriggio</b><div><strong>Primi calci</strong> · nati 2018 · a 5 · Silver</div><div><strong>Pulcini</strong> · nati 2017 · a 7 · Bronzo</div></div>
     </div>
     <p>Info e iscrizioni: <b class="big" style="display:inline;font-size:18px">320 173 1790</b> · <b class="big" style="display:inline;font-size:18px">349 125 7350</b></p>
-    <div class="ctas" style="margin-top:14px"><a class="btn or" href="#team">Iscrivi la tua squadra</a><a class="btn gh" href="https://wa.me/393201731790?text=Ciao%2C%20vorrei%20informazioni%20sulla%20ZD%20Cup%20del%2020%20dicembre." rel="noopener">Chiedi info</a></div>
+    <div class="ctas" style="margin-top:14px"><a class="btn or" href="iscrizione.html">Iscrivi la tua squadra</a><a class="btn gh" href="https://wa.me/393201731790?text=Ciao%2C%20vorrei%20informazioni%20sulla%20ZD%20Cup%20del%2020%20dicembre." rel="noopener">Chiedi info</a></div>
     <details id="reg" class="card" style="margin-top:16px"><summary style="cursor:pointer;font-weight:800">Regolamento e risultati</summary><p style="margin-top:10px;color:var(--mute)">Il regolamento completo, il calendario delle partite e i risultati verranno pubblicati qui. <span class="ph">da fornire dal centro</span></p></details>
    </div>
   </div>
-  <form class="card team rv" id="team" novalidate>
-   <div class="thd"><div><span class="chip">Iscrizione squadra</span><h3 style="font-size:clamp(24px,3.4vw,32px)">Iscrivi la tua squadra alla ZD Cup</h3><p>Compila i dati della squadra e di tutti i giocatori. Alla fine la richiesta arriva all'organizzazione su WhatsApp, già pronta: ti confermiamo noi l'iscrizione.</p></div>
-    <ol class="steps" aria-hidden="true"><li>Squadra</li><li>Responsabile</li><li>Giocatori</li><li>Invio</li></ol></div>
-
-   <fieldset><legend><b>1</b> La squadra</legend>
-    <div class="tgrid">
-     <div class="logo-up"><input type="file" id="tLogo" accept="image/*" class="sr"><label for="tLogo" class="drop" id="tDrop"><img id="tPrev" alt="" hidden><span id="tDropT"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3M12 4v12M7 9l5-5 5 5"/></svg>Carica logo o foto della squadra<small>JPG o PNG · tocca o trascina qui</small></span></label><button type="button" class="lk" id="tLogoX" hidden>Rimuovi foto</button></div>
-     <div class="tf">
-      <label>Nome della squadra<input name="squadra" required maxlength="40" placeholder="Es. Real Foggia Under 8"></label>
-      <div class="row"><label>Società / ASD <small>(facoltativo)</small><input name="societa" maxlength="60" placeholder="Es. ASD Real Foggia"></label>
-       <label>Categoria<select name="cat" required id="tCat"><option value="">Scegli…</option><option value="pa" data-y="2020,2021" data-n="5" data-max="10">Piccoli amici · nati 2020/21 · a 5 · mattina</option><option value="pc19" data-y="2019" data-n="5" data-max="10">Primi calci · nati 2019 · a 5 · mattina</option><option value="pc18" data-y="2018" data-n="5" data-max="10">Primi calci · nati 2018 · a 5 · pomeriggio</option><option value="pu" data-y="2017" data-n="7" data-max="12">Pulcini · nati 2017 · a 7 · pomeriggio</option></select></label></div>
-      <div class="row"><label>Colore maglia<input name="maglia" maxlength="30" placeholder="Es. rosso e nero"></label><label>Colore di riserva<input name="riserva" maxlength="30" placeholder="Es. bianco"></label></div>
-     </div>
-    </div>
-   </fieldset>
-
-   <fieldset><legend><b>2</b> Responsabile della squadra</legend>
-    <div class="row"><label>Nome e cognome<input name="resp" required autocomplete="name" placeholder="Allenatore o genitore referente"></label><label>Ruolo<select name="ruoloResp"><option>Allenatore</option><option>Dirigente</option><option>Genitore referente</option></select></label></div>
-    <div class="row"><label>Telefono / WhatsApp<input name="tel" type="tel" required autocomplete="tel" placeholder="Es. 347 000 0000"></label><label>Email <small>(facoltativa)</small><input name="email" type="email" autocomplete="email"></label></div>
-   </fieldset>
-
-   <fieldset><legend><b>3</b> Giocatori <span class="pc" id="tCount">0 giocatori</span></legend>
-    <p class="note" id="tRule" style="margin:0 0 10px">Scegli prima la categoria: ti diciamo quanti giocatori servono e l'anno di nascita giusto.</p>
-    <div class="players" id="tPlayers"></div>
-    <div class="ctas" style="margin-top:10px"><button type="button" class="btn gh" id="tAdd">+ Aggiungi giocatore</button></div>
-   </fieldset>
-
-   <fieldset><legend><b>4</b> Note e consensi</legend>
-    <label>Note per l'organizzazione <small>(facoltative)</small><textarea name="note" placeholder="Es. arriviamo con 2 auto, un bambino ha un'allergia…"></textarea></label>
-    <label class="cks"><input type="checkbox" name="reg" required> Ho letto il regolamento del torneo e lo accetto</label>
-    <label class="cks"><input type="checkbox" name="gen" required> Dichiaro di avere il consenso dei genitori di tutti i giocatori minorenni per l'iscrizione e il trattamento dei dati (<a href="#privacy">privacy</a>)</label>
-    <label class="cks"><input type="checkbox" name="foto"> I genitori acconsentono a foto e video durante il torneo, anche per i social del centro <small>(facoltativo)</small></label>
-   </fieldset>
-
-   <div class="tend"><p class="err" id="tErr" role="alert"></p>
-    <div class="ctas"><button class="btn or" type="submit">Invia l'iscrizione su WhatsApp</button><button class="btn gh" type="button" id="tReset">Svuota modulo</button></div>
-    <p class="note">I dati restano salvati su questo telefono finché non invii, così puoi completarli con calma. La foto non passa nel messaggio: allegala tu nella chat WhatsApp che si apre.</p></div>
-  </form>
  </div>
 </section>
 
@@ -788,53 +750,6 @@ ck.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)retur
 $('#ckOpen').addEventListener('click',e=>{e.preventDefault();ck.classList.add('on')});
 }
 
-// iscrizione squadra al torneo: giocatori, logo, bozza salvata, invio su WhatsApp
-{const $=s=>document.querySelector(s);const F=$('#team');if(F){const P=$('#tPlayers'),KEY='z9team',ROLES=['Portiere','Difensore','Centrocampista','Attaccante','Jolly'];
-const opt=()=>F.cat.selectedOptions[0];
-const row=(d={})=>{const r=document.createElement('div');r.className='pl'+(d.cap?' cap':'');r.innerHTML=`<label>Nome<input data-k="nome" required autocomplete="off" maxlength="30"></label><label>Cognome<input data-k="cognome" required autocomplete="off" maxlength="30"></label><label class="w2">Nickname<input data-k="nick" maxlength="20" placeholder="Es. Il Fulmine"></label><label>Data di nascita<input data-k="nascita" type="date" required min="2014-01-01" max="2022-12-31"></label><label>N° maglia<input data-k="num" type="number" min="1" max="99" inputmode="numeric"></label><label class="w2">Ruolo<select data-k="ruolo">${ROLES.map(x=>`<option>${x}</option>`).join('')}</select></label><button type="button" class="x" aria-label="Togli giocatore">×</button><label class="cks" style="grid-column:2/-1;font-size:13px"><input type="checkbox" data-k="cap"> Capitano</label><p class="warn" hidden></p>`;
- r.querySelectorAll('[data-k]').forEach(i=>{const v=d[i.dataset.k];if(v!=null){if(i.type==='checkbox')i.checked=!!v;else i.value=v}});P.append(r);return r};
-const players=()=>[...P.querySelectorAll('.pl')].map(r=>{const o={};r.querySelectorAll('[data-k]').forEach(i=>o[i.dataset.k]=i.type==='checkbox'?i.checked:i.value.trim());return o});
-const yrs=()=>{const o=opt();return o&&o.dataset.y?o.dataset.y.split(',').map(Number):null};
-function check(){const o=opt(),Y=yrs(),n=P.children.length,mi=o&&o.dataset.n?+o.dataset.n:0,ma=o&&o.dataset.max?+o.dataset.max:0;
- const c=$('#tCount');c.textContent=`${n} ${n===1?'giocatore':'giocatori'}${ma?` · servono da ${mi} a ${ma}`:''}`;c.classList.toggle('ok',!!mi&&n>=mi&&n<=ma);
- $('#tRule').textContent=o&&o.value?`Categoria ${o.textContent.split(' · ')[0]}: giocatori nati nel ${Y.join(' o ')}, da ${mi} a ${ma} in rosa. Puoi indicare un capitano.`:'Scegli prima la categoria: ti diciamo quanti giocatori servono e l\'anno di nascita giusto.';
- $('#tAdd').disabled=!!ma&&n>=ma;
- const seen={};P.querySelectorAll('.pl').forEach(r=>{const d=r.querySelector('[data-k=nascita]').value,num=r.querySelector('[data-k=num]').value,w=r.querySelector('.warn'),m=[];
-  if(Y&&d&&!Y.includes(+d.slice(0,4)))m.push(`nato nel ${d.slice(0,4)}: per questa categoria serve ${Y.join(' o ')}`);
-  if(num){if(seen[num])m.push(`numero ${num} già usato`);seen[num]=1}
-  w.hidden=!m.length;w.textContent=m.join(' · ');r.classList.toggle('cap',r.querySelector('[data-k=cap]').checked)})}
-const save=()=>{try{const d={};[...F.elements].forEach(i=>{if(i.name&&!i.closest('.pl'))d[i.name]=i.type==='checkbox'?i.checked:i.value});d.players=players();localStorage.setItem(KEY,JSON.stringify(d))}catch(_){}};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){Object.entries(d).forEach(([k,v])=>{const i=F.elements[k];if(i&&k!=='players'){if(i.type==='checkbox')i.checked=!!v;else i.value=v}});(d.players||[]).forEach(row)}}catch(_){}
-if(!P.children.length)for(let i=0;i<5;i++)row();
-check();
-$('#tAdd').onclick=()=>{const r=row();check();save();r.querySelector('input').focus()};
-P.addEventListener('click',e=>{const x=e.target.closest('.x');if(!x)return;const r=x.closest('.pl');if(P.children.length<=1){r.querySelectorAll('input').forEach(i=>i.type==='checkbox'?i.checked=false:i.value='');}else r.remove();check();save()});
-P.addEventListener('change',e=>{if(e.target.dataset.k==='cap'&&e.target.checked)P.querySelectorAll('[data-k=cap]').forEach(c=>{if(c!==e.target)c.checked=false})});
-F.addEventListener('input',e=>{e.target.classList.remove('bad');check();save()});F.addEventListener('change',()=>{check();save()});
-// logo
-const L=$('#tLogo'),img=$('#tPrev'),dz=$('#tDrop');
-const setImg=f=>{if(!f||!f.type.startsWith('image/'))return;const u=URL.createObjectURL(f);img.src=u;img.hidden=false;$('#tDropT').hidden=true;$('#tLogoX').hidden=false};
-L.addEventListener('change',()=>setImg(L.files[0]));
-['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));
-dz.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f){try{const dt=new DataTransfer();dt.items.add(f);L.files=dt.files}catch(_){}setImg(f)}});
-$('#tLogoX').onclick=()=>{L.value='';img.hidden=true;img.removeAttribute('src');$('#tDropT').hidden=false;$('#tLogoX').hidden=true};
-$('#tReset').onclick=()=>{if(!$('#tReset').dataset.s){$('#tReset').dataset.s=1;$('#tReset').textContent='Tocca di nuovo per svuotare';setTimeout(()=>{delete $('#tReset').dataset.s;$('#tReset').textContent='Svuota modulo'},3000);return}
- try{localStorage.removeItem(KEY)}catch(_){}F.reset();P.innerHTML='';for(let i=0;i<5;i++)row();$('#tLogoX').click();delete $('#tReset').dataset.s;$('#tReset').textContent='Svuota modulo';check()};
-// invio
-const fd=s=>{const [y,m,d]=s.split('-');return `${d}/${m}/${y}`};
-F.addEventListener('submit',e=>{e.preventDefault();const err=$('#tErr');err.textContent='';F.querySelectorAll('.bad').forEach(x=>x.classList.remove('bad'));
- const bad=[...F.querySelectorAll('[required]')].filter(i=>i.type==='checkbox'?!i.checked:!i.value.trim());
- const o=opt(),n=P.children.length,mi=o&&o.dataset.n?+o.dataset.n:0;
- if(bad.length){bad.forEach(i=>i.classList.add('bad'));err.textContent=`Mancano ${bad.length} ${bad.length===1?'campo obbligatorio':'campi obbligatori'}: li trovi evidenziati in rosso.`;bad[0].focus();bad[0].scrollIntoView({block:'center',behavior:'smooth'});return}
- if(n<mi){err.textContent=`Per questa categoria servono almeno ${mi} giocatori: ne hai inseriti ${n}.`;return}
- if(P.querySelector('.warn:not([hidden])')){err.textContent='Controlla i giocatori segnalati in arancio (anno di nascita o numero di maglia).';P.querySelector('.warn:not([hidden])').closest('.pl').scrollIntoView({block:'center',behavior:'smooth'});return}
- const v=k=>F.elements[k].value.trim(),pl=players();
- const msg=[`*Iscrizione ZD Cup · 20 dicembre*`,' ',`*Squadra:* ${v('squadra')}${v('societa')?` (${v('societa')})`:''}`,`*Categoria:* ${o.textContent}`,v('maglia')?`*Maglia:* ${v('maglia')}${v('riserva')?` · riserva ${v('riserva')}`:''}`:'',
-  `*Responsabile:* ${v('resp')} (${F.elements.ruoloResp.value}) · ${v('tel')}${v('email')?` · ${v('email')}`:''}`,' ',`*Giocatori (${pl.length}):*`,
-  ...pl.map((g,i)=>`${i+1}. ${g.nome} ${g.cognome}${g.nick?` "${g.nick}"`:''} · ${fd(g.nascita)}${g.num?` · n° ${g.num}`:''} · ${g.ruolo}${g.cap?' · (C)':''}`),
-  v('note')?`\n*Note:* ${v('note')}`:'',' ',`Regolamento accettato · consenso genitori: sì · foto e video: ${F.elements.foto.checked?'sì':'no'}`,img.hidden?'':`(allego il logo della squadra)`].filter(x=>x!=='').join('\n');
- window.open('https://wa.me/393201731790?text='+encodeURIComponent(msg),'_blank','noopener')});
-}}
 </script>
 </body>
 </html>
