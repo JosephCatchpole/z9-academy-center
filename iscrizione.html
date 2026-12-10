@@ -462,6 +462,8 @@ F.addEventListener('submit',e=>{e.preventDefault();const err=$('#tErr');err.text
   `*Responsabile:* ${v('resp')} (${F.elements.ruoloResp.value}) · ${v('tel')}${v('email')?` · ${v('email')}`:''}`,' ',`*Giocatori (${pl.length}):*`,
   ...pl.map((g,i)=>`${i+1}. ${g.nome} ${g.cognome}${g.nick?` "${g.nick}"`:''} · ${fd(g.nascita)}${g.num?` · n° ${g.num}`:''} · ${g.ruolo}${g.cap?' · (C)':''}`),
   v('note')?`\n*Note:* ${v('note')}`:'',' ',`Regolamento accettato · consenso genitori: sì · foto e video: ${F.elements.foto.checked?'sì':'no'}`,img.hidden?'':`(allego il logo della squadra)`].filter(x=>x!=='').join('\n');
+ // demo: la stessa iscrizione arriva nel gestionale (stesso dispositivo) come squadra da approvare
+ try{const I=JSON.parse(localStorage.getItem('z9inbox')||'[]');I.push({squadra:v('squadra'),societa:v('societa'),cat:F.elements.cat.value,resp:v('resp'),tel:v('tel'),gen:F.elements.gen.checked,players:pl,at:Date.now()});localStorage.setItem('z9inbox',JSON.stringify(I))}catch(_){}
  window.open('https://wa.me/393201731790?text='+encodeURIComponent(msg),'_blank','noopener')});
 }}
 </script>
