@@ -16,3 +16,4 @@ Vedi [INFO-MANCANTI.md](INFO-MANCANTI.md): prezzi, orari, pacchetti festa, testi
 Tocca 3 volte il logo Z9 (o tienilo premuto 1,5 s) per aprire il login: utente `admin`, password `admin`.
 È una demo con dati di esempio salvati nel browser (`gestionale.html`): il login è solo lato client e **non protegge nulla**. Prima di usarla davvero serve un backend con autenticazione.
 - `iscrizione.html`: modulo di iscrizione squadra ai tornei (si apre dal pulsante nella sezione Tornei).
+- `tabellone.html`: tabellone dei tornei con classifica, formazioni sul campetto, marcatori e fase finale (dati di esempio).
